@@ -1,0 +1,10 @@
+# Shell scripts must keep LF endings or they fail on the Raspberry Pi.
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# Binary assets
+*.wav binary
+*.mid binary
+*.zip binary
+*.pdf binary
+*.png binary

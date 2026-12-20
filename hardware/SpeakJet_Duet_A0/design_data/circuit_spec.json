@@ -1,0 +1,1328 @@
+{
+  "schema_version": "1.0",
+  "project": "SpeakJet Duet",
+  "revision": "A0",
+  "status": "Electrical connectivity frozen; through-hole part assignments selected; schematic ERC/PCB DRC owned by other agents; unbuilt prototype",
+  "board_requirements": {
+    "layers": 2,
+    "assembly": "All purchased board components through-hole",
+    "logic_voltage_V": 3.3,
+    "MIDI_detector_supply_V": 5,
+    "input_power": "Pi500 GPIOheader only; no external power input",
+    "voice_count": 2,
+    "audio_outputs": "Two independent mono unbalanced line outputs; no mixer, headphoneamp, or speaker driver",
+    "fabrication": "OSH Park two-layer rules, subject to root DRC"
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "value": "GPIO_2x20",
+      "symbol": "Connector_Generic:Conn_02x20_Odd_Even",
+      "footprint": "SpeakJetDuet:IDC40_Wurth_61204021621_Vertical",
+      "pins": {
+        "1": "+3V3",
+        "2": "+5V",
+        "3": null,
+        "4": "+5V",
+        "5": null,
+        "6": "GND",
+        "7": null,
+        "8": "PI_SJ_A_TX",
+        "9": "GND",
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": "GND",
+        "15": "PI_LED_A",
+        "16": "PI_LED_B",
+        "17": "+3V3",
+        "18": null,
+        "19": null,
+        "20": "GND",
+        "21": null,
+        "22": null,
+        "23": null,
+        "24": null,
+        "25": "GND",
+        "26": null,
+        "27": null,
+        "28": null,
+        "29": "MIDI_RX",
+        "30": "GND",
+        "31": null,
+        "32": "PI_SJ_B_TX",
+        "33": null,
+        "34": "GND",
+        "35": null,
+        "36": "SJ_A_BUSY",
+        "37": "SJ_RESET_N",
+        "38": "SJ_B_BUSY",
+        "39": "GND",
+        "40": "PI_RESET"
+      },
+      "mpn": "61204021621",
+      "description": "Keyed 40-way Pi GPIO ribbon header; physical pin numbering, not BCM numbering",
+      "footprint_status": "Exact selectedpart footprint verified by hardware owner",
+      "mouser": "710-61204021621"
+    },
+    {
+      "ref": "J2",
+      "value": "KCDX-5S-N",
+      "symbol": "SpeakJetDuet:DIN5_MIDI",
+      "footprint": "SpeakJetDuet:DIN5_Kycon_KCDX-5S-N_Horizontal",
+      "pins": {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": "MIDI_PIN4",
+        "5": "MIDI_LED_K"
+      },
+      "mpn": "KCDX-5S-N",
+      "description": "DIN 5-pin MIDI IN. Pins1,2,3 and any shield/solder lugs have no DC path to board GND.",
+      "mechanical_pads": {
+        "MP1": null,
+        "MP2": null
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "NMJ4HFD2",
+      "symbol": "SpeakJetDuet:NMJ4HFD2",
+      "footprint": "SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal",
+      "pins": {
+        "T": "AUDIO_A_OUT",
+        "S": "GND",
+        "TN": null,
+        "SN": null
+      },
+      "mpn": "NMJ4HFD2",
+      "description": "Voice A mono line output, unused normal contacts left unconnected"
+    },
+    {
+      "ref": "J4",
+      "value": "NMJ4HFD2",
+      "symbol": "SpeakJetDuet:NMJ4HFD2",
+      "footprint": "SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal",
+      "pins": {
+        "T": "AUDIO_B_OUT",
+        "S": "GND",
+        "TN": null,
+        "SN": null
+      },
+      "mpn": "NMJ4HFD2",
+      "description": "Voice B mono line output, unused normal contacts left unconnected"
+    },
+    {
+      "ref": "U1",
+      "value": "SpeakJet",
+      "symbol": "SpeakJetDuet:SpeakJet",
+      "footprint": "Package_DIP:DIP-18_W7.62mm_Socket",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND",
+        "9": "GND",
+        "13": "GND",
+        "10": "SJ_A_RX",
+        "11": "SJ_RESET_N",
+        "12": "SJ_A_M1",
+        "14": "+3V3",
+        "15": "SJ_A_BUSY",
+        "16": null,
+        "17": null,
+        "18": "SJ_A_PWM"
+      },
+      "mpn": "SpeakJet DIP-18 (user supplied)",
+      "pin_functions": {
+        "1": "RC1/E7",
+        "2": "RC0/E6",
+        "3": "E5",
+        "4": "E4",
+        "5": "GND",
+        "6": "E3",
+        "7": "E2",
+        "8": "E1",
+        "9": "E0",
+        "10": "RCX serial input",
+        "11": "RESET_N",
+        "12": "M1",
+        "13": "M0",
+        "14": "VDD",
+        "15": "D2 / buffer half full",
+        "16": "D1 / speaking",
+        "17": "D0 / ready",
+        "18": "VOut PWM"
+      },
+      "description": "Voice A; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required"
+    },
+    {
+      "ref": "U2",
+      "value": "SpeakJet",
+      "symbol": "SpeakJetDuet:SpeakJet",
+      "footprint": "Package_DIP:DIP-18_W7.62mm_Socket",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND",
+        "9": "GND",
+        "13": "GND",
+        "10": "SJ_B_RX",
+        "11": "SJ_RESET_N",
+        "12": "SJ_B_M1",
+        "14": "+3V3",
+        "15": "SJ_B_BUSY",
+        "16": null,
+        "17": null,
+        "18": "SJ_B_PWM"
+      },
+      "mpn": "SpeakJet DIP-18 (user supplied)",
+      "pin_functions": {
+        "1": "RC1/E7",
+        "2": "RC0/E6",
+        "3": "E5",
+        "4": "E4",
+        "5": "GND",
+        "6": "E3",
+        "7": "E2",
+        "8": "E1",
+        "9": "E0",
+        "10": "RCX serial input",
+        "11": "RESET_N",
+        "12": "M1",
+        "13": "M0",
+        "14": "VDD",
+        "15": "D2 / buffer half full",
+        "16": "D1 / speaking",
+        "17": "D0 / ready",
+        "18": "VOut PWM"
+      },
+      "description": "Voice B; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required"
+    },
+    {
+      "ref": "U3",
+      "value": "MCP6002-I/P",
+      "symbol": "Amplifier_Operational:MCP6002-xP",
+      "footprint": "Package_DIP:DIP-8_W7.62mm_Socket",
+      "pins": {
+        "1": "A_FILTER_OUT",
+        "2": "A_FILTER_OUT",
+        "3": "A_FILTER_B",
+        "4": "GND",
+        "5": "B_FILTER_B",
+        "6": "B_FILTER_OUT",
+        "7": "B_FILTER_OUT",
+        "8": "+3V3"
+      },
+      "mpn": "MCP6002-I/P",
+      "description": "Dual unity followers, one Sallen-Key filter per voice; supply3.3V",
+      "pin_functions": {
+        "1": "OUTA",
+        "2": "INA-",
+        "3": "INA+",
+        "4": "VSS",
+        "5": "INB+",
+        "6": "INB-",
+        "7": "OUTB",
+        "8": "VDD"
+      }
+    },
+    {
+      "ref": "U4",
+      "value": "H11L1M",
+      "symbol": "Isolator:H11L1",
+      "footprint": "Package_DIP:DIP-6_W7.62mm_Socket",
+      "pins": {
+        "1": "MIDI_LED_A",
+        "2": "MIDI_LED_K",
+        "3": null,
+        "4": "MIDI_RX",
+        "5": "GND",
+        "6": "+5V"
+      },
+      "mpn": "H11L1M",
+      "description": "Schmitt-trigger optocoupler;5V detector supply, open-collector output with3.3V pull-up",
+      "pin_functions": {
+        "1": "LED anode",
+        "2": "LED cathode",
+        "3": "NC",
+        "4": "open collector VO",
+        "5": "GND",
+        "6": "VCC"
+      }
+    },
+    {
+      "ref": "Q1",
+      "value": "2N3904",
+      "symbol": "Transistor_BJT:2N3904",
+      "footprint": "Package_TO_SOT_THT:TO-92_Inline_Wide",
+      "pins": {
+        "1": "GND",
+        "2": "RESET_BASE",
+        "3": "SJ_RESET_N"
+      },
+      "mpn": "2N3904BU",
+      "description": "Safe shared active-low SpeakJet reset driver, driven active-high by Pi GPIO21",
+      "pin_functions": {
+        "1": "emitter",
+        "2": "base",
+        "3": "collector"
+      },
+      "mouser": "512-2N3904BU",
+      "assembly_note": "Form outer leads gently below the plastic body to adjacent-pin pitch2.54mm (5.08mm across pins1and3);keep centerbase leadstraight.Alignflatbodyfacewithfootprintoutline.Pinsremain1emitter,2base,3collector.",
+      "footprint_status": "Wide2.54mmpadpitch selected to satisfy0.25mmcopperclearance and ease hand soldering;same2N3904BU component,outerleads formed forassembly"
+    },
+    {
+      "ref": "SW1",
+      "value": "RESET BOTH",
+      "symbol": "Switch:SW_Push",
+      "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+      "pins": {
+        "1": "SJ_RESET_N",
+        "2": "GND"
+      },
+      "mpn": "PTS645SL50-2 LFS",
+      "description": "Normally-open momentary hardware reset; parallel to transistor collector/emitter",
+      "mouser": "611-PTS645SL502"
+    },
+    {
+      "ref": "RV1",
+      "value": "10k log A103",
+      "symbol": "Device:R_Potentiometer",
+      "footprint": "SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal",
+      "pins": {
+        "1": "GND",
+        "2": "A_VOLUME_WIPER",
+        "3": "A_AUDIO_AC"
+      },
+      "mpn": "PTV09A-2020S-A103",
+      "description": "VoiceAlevel;1=CCW/GND,2=wiper,3=CW/audio",
+      "footprint_status": "Exact selectedpart horizontal20mmshaft footprint verified by hardware owner",
+      "mechanical_pads": {
+        "MP": null
+      }
+    },
+    {
+      "ref": "RV2",
+      "value": "10k log A103",
+      "symbol": "Device:R_Potentiometer",
+      "footprint": "SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal",
+      "pins": {
+        "1": "GND",
+        "2": "B_VOLUME_WIPER",
+        "3": "B_AUDIO_AC"
+      },
+      "mpn": "PTV09A-2020S-A103",
+      "description": "VoiceBlevel;1=CCW/GND,2=wiper,3=CW/audio",
+      "footprint_status": "Exact selectedpart horizontal20mmshaft footprint verified by hardware owner",
+      "mechanical_pads": {
+        "MP": null
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "330",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "PI_SJ_A_TX",
+        "2": "SJ_A_RX"
+      },
+      "mpn": "MFR-25FBF52-330R",
+      "description": "UART A series damping/protection",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-330R"
+    },
+    {
+      "ref": "R2",
+      "value": "330",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "PI_SJ_B_TX",
+        "2": "SJ_B_RX"
+      },
+      "mpn": "MFR-25FBF52-330R",
+      "description": "UART B series damping/protection",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-330R"
+    },
+    {
+      "ref": "R3",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "SJ_A_M1"
+      },
+      "mpn": "MFR-25FBF52-10K",
+      "description": "Normal-mode pull-up voiceA",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-10K"
+    },
+    {
+      "ref": "R4",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "SJ_B_M1"
+      },
+      "mpn": "MFR-25FBF52-10K",
+      "description": "Normal-mode pull-up voiceB",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-10K"
+    },
+    {
+      "ref": "R5",
+      "value": "4.7k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "SJ_RESET_N"
+      },
+      "mpn": "MFR-25FBF52-4K7",
+      "description": "Shared reset pull-up;4.7k improves reset-high margin against GPIO26 boot pull-down",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-4K7"
+    },
+    {
+      "ref": "R6",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "PI_RESET",
+        "2": "RESET_BASE"
+      },
+      "mpn": "MFR-25FBF52-10K",
+      "description": "Reset transistor base current limit",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-10K"
+    },
+    {
+      "ref": "R7",
+      "value": "100k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "RESET_BASE",
+        "2": "GND"
+      },
+      "mpn": "MFR-25FBF52-100K",
+      "description": "Reset transistor base pull-down",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-100K"
+    },
+    {
+      "ref": "R8",
+      "value": "3.3k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "SJ_A_PWM",
+        "2": "A_FILTER_A"
+      },
+      "mpn": "MFR-25FBF52-3K3",
+      "description": "VoiceA Sallen-Key input resistor",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-3K3"
+    },
+    {
+      "ref": "R9",
+      "value": "3.3k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "A_FILTER_A",
+        "2": "A_FILTER_B"
+      },
+      "mpn": "MFR-25FBF52-3K3",
+      "description": "VoiceA Sallen-Key second resistor",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-3K3"
+    },
+    {
+      "ref": "R10",
+      "value": "3.3k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "SJ_B_PWM",
+        "2": "B_FILTER_A"
+      },
+      "mpn": "MFR-25FBF52-3K3",
+      "description": "VoiceB Sallen-Key input resistor",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-3K3"
+    },
+    {
+      "ref": "R11",
+      "value": "3.3k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "B_FILTER_A",
+        "2": "B_FILTER_B"
+      },
+      "mpn": "MFR-25FBF52-3K3",
+      "description": "VoiceB Sallen-Key second resistor",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-3K3"
+    },
+    {
+      "ref": "R12",
+      "value": "220",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "A_VOLUME_WIPER",
+        "2": "AUDIO_A_OUT"
+      },
+      "mpn": "MFR-25FBF52-220R",
+      "description": "OutputA cable isolation/short current limit",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-220R"
+    },
+    {
+      "ref": "R13",
+      "value": "220",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "B_VOLUME_WIPER",
+        "2": "AUDIO_B_OUT"
+      },
+      "mpn": "MFR-25FBF52-220R",
+      "description": "OutputB cable isolation/short current limit",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-220R"
+    },
+    {
+      "ref": "R14",
+      "value": "220",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "MIDI_PIN4",
+        "2": "MIDI_LED_A"
+      },
+      "mpn": "MFR-25FBF52-220R",
+      "description": "MIDI receiver input current-limit resistor",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-220R"
+    },
+    {
+      "ref": "R15",
+      "value": "2.2k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "MIDI_RX"
+      },
+      "mpn": "MFR-25FBF52-2K2",
+      "description": "MIDI open collector pull-up toPi-safe3.3V",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-2K2"
+    },
+    {
+      "ref": "R16",
+      "value": "1k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "PI_LED_A",
+        "2": "LED_A_ANODE"
+      },
+      "mpn": "MFR-25FBF52-1K",
+      "description": "GPIO-driven voiceA LED current limit",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-1K"
+    },
+    {
+      "ref": "R17",
+      "value": "1k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "PI_LED_B",
+        "2": "LED_B_ANODE"
+      },
+      "mpn": "MFR-25FBF52-1K",
+      "description": "GPIO-driven voiceB LED current limit",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-1K"
+    },
+    {
+      "ref": "R18",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "SJ_A_RX"
+      },
+      "mpn": "MFR-25FBF52-10K",
+      "description": "UART idle-high pull-up while Pi GPIOunconfigured",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-10K"
+    },
+    {
+      "ref": "R19",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "pins": {
+        "1": "+3V3",
+        "2": "SJ_B_RX"
+      },
+      "mpn": "MFR-25FBF52-10K",
+      "description": "UART idle-high pull-up while Pi GPIOunconfigured",
+      "part_requirement": "Yageo axial metal film,0.25W,1%,body6.3x2.4mm,pitch10.16mm",
+      "mouser": "603-MFR-25FBF52-10K"
+    },
+    {
+      "ref": "C1",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "mpn": "C315C104K5R5TA7301",
+      "description": "U1local decoupling",
+      "part_requirement": "KEMET Goldmax radial100nF50VX7R,10%,nominalleadpitch2.54mm",
+      "mouser": "80-C315C104K5R5TATU"
+    },
+    {
+      "ref": "C2",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "mpn": "C315C104K5R5TA7301",
+      "description": "U2local decoupling",
+      "part_requirement": "KEMET Goldmax radial100nF50VX7R,10%,nominalleadpitch2.54mm",
+      "mouser": "80-C315C104K5R5TATU"
+    },
+    {
+      "ref": "C3",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "mpn": "C315C104K5R5TA7301",
+      "description": "U3local decoupling",
+      "part_requirement": "KEMET Goldmax radial100nF50VX7R,10%,nominalleadpitch2.54mm",
+      "mouser": "80-C315C104K5R5TATU"
+    },
+    {
+      "ref": "C4",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "pins": {
+        "1": "+5V",
+        "2": "GND"
+      },
+      "mpn": "C315C104K5R5TA7301",
+      "description": "U4local decoupling",
+      "part_requirement": "KEMET Goldmax radial100nF50VX7R,10%,nominalleadpitch2.54mm",
+      "mouser": "80-C315C104K5R5TATU"
+    },
+    {
+      "ref": "C5",
+      "value": "10u",
+      "symbol": "Device:C_Polarized",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "mpn": "EEU-FR1H100",
+      "description": "3.3V entry bulk capacitor,positive pin1",
+      "part_requirement": "Panasonic radial electrolytic10uF50V,5x11mmbody,2mmleadpitch",
+      "mouser": "667-EEU-FR1H100"
+    },
+    {
+      "ref": "C6",
+      "value": "22n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "pins": {
+        "1": "A_FILTER_A",
+        "2": "A_FILTER_OUT"
+      },
+      "mpn": "R82EC2220DQ50J",
+      "description": "VoiceA filter feedback capacitor",
+      "part_requirement": "KEMET film100V5%,7.2x2.5x6.5mm body,5mmleadpitch",
+      "mouser": "80-R82EC2220DQ50J"
+    },
+    {
+      "ref": "C7",
+      "value": "10n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "pins": {
+        "1": "A_FILTER_B",
+        "2": "GND"
+      },
+      "mpn": "R82EC2100DQ50J",
+      "description": "VoiceA filter ground capacitor",
+      "part_requirement": "KEMET film100V5%,7.2x2.5x6.5mm body,5mmleadpitch",
+      "mouser": "80-R82EC2100DQ50J"
+    },
+    {
+      "ref": "C8",
+      "value": "22n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "pins": {
+        "1": "B_FILTER_A",
+        "2": "B_FILTER_OUT"
+      },
+      "mpn": "R82EC2220DQ50J",
+      "description": "VoiceB filter feedback capacitor",
+      "part_requirement": "KEMET film100V5%,7.2x2.5x6.5mm body,5mmleadpitch",
+      "mouser": "80-R82EC2220DQ50J"
+    },
+    {
+      "ref": "C9",
+      "value": "10n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "pins": {
+        "1": "B_FILTER_B",
+        "2": "GND"
+      },
+      "mpn": "R82EC2100DQ50J",
+      "description": "VoiceB filter ground capacitor",
+      "part_requirement": "KEMET film100V5%,7.2x2.5x6.5mm body,5mmleadpitch",
+      "mouser": "80-R82EC2100DQ50J"
+    },
+    {
+      "ref": "C10",
+      "value": "10u",
+      "symbol": "Device:C_Polarized",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": {
+        "1": "A_FILTER_OUT",
+        "2": "A_AUDIO_AC"
+      },
+      "mpn": "EEU-FR1H100",
+      "description": "VoiceAoutput DC blocking; positive pin1 toward amplifier",
+      "part_requirement": "Panasonic radial electrolytic10uF50V,5x11mmbody,2mmleadpitch",
+      "mouser": "667-EEU-FR1H100"
+    },
+    {
+      "ref": "C11",
+      "value": "10u",
+      "symbol": "Device:C_Polarized",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "pins": {
+        "1": "B_FILTER_OUT",
+        "2": "B_AUDIO_AC"
+      },
+      "mpn": "EEU-FR1H100",
+      "description": "VoiceBoutput DC blocking; positive pin1 toward amplifier",
+      "part_requirement": "Panasonic radial electrolytic10uF50V,5x11mmbody,2mmleadpitch",
+      "mouser": "667-EEU-FR1H100"
+    },
+    {
+      "ref": "D1",
+      "value": "1N4148",
+      "symbol": "Device:D",
+      "footprint": "SpeakJetDuet:D_DO35_P7.62_K_Right",
+      "pins": {
+        "1": "MIDI_LED_A",
+        "2": "MIDI_LED_K"
+      },
+      "mpn": "1N4148-TAP",
+      "description": "Antiparallel reverse-voltage protection across optocoupler LED; pin1 cathode at opto anode",
+      "mouser": "78-1N4148-TAP"
+    },
+    {
+      "ref": "D2",
+      "value": "RED",
+      "symbol": "Device:LED",
+      "footprint": "LED_THT:LED_D3.0mm",
+      "pins": {
+        "1": "GND",
+        "2": "LED_A_ANODE"
+      },
+      "mpn": "WP710A10LID",
+      "description": "VoiceAsoftware-controlled activity LED;pin1 cathode,2anode",
+      "part_requirement": "Kingbright low-current3mmredLED,2.54mmleads",
+      "mouser": "604-WP710A10LID"
+    },
+    {
+      "ref": "D3",
+      "value": "RED",
+      "symbol": "Device:LED",
+      "footprint": "LED_THT:LED_D3.0mm",
+      "pins": {
+        "1": "GND",
+        "2": "LED_B_ANODE"
+      },
+      "mpn": "WP710A10LID",
+      "description": "VoiceBsoftware-controlled activity LED;pin1 cathode,2anode",
+      "part_requirement": "Kingbright low-current3mmredLED,2.54mmleads",
+      "mouser": "604-WP710A10LID"
+    },
+    {
+      "ref": "TP1",
+      "value": "+3V3",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "+3V3"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP2",
+      "value": "GND",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "GND"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP3",
+      "value": "A_FILTER_OUT",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "A_FILTER_OUT"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP4",
+      "value": "B_FILTER_OUT",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "B_FILTER_OUT"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP5",
+      "value": "MIDI_RX",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "MIDI_RX"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP6",
+      "value": "SJ_RESET_N",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "SJ_RESET_N"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad; no purchased part",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP7",
+      "value": "+5V",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "+5V"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad;no purchasedpart",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP8",
+      "value": "SJ_A_RX",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "SJ_A_RX"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad;no purchasedpart",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "TP9",
+      "value": "SJ_B_RX",
+      "symbol": "Connector:TestPoint",
+      "footprint": "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+      "pins": {
+        "1": "SJ_B_RX"
+      },
+      "mpn": null,
+      "description": "Bare plated test pad;no purchasedpart",
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "#FLG001",
+      "value": "PWR_FLAG",
+      "symbol": "power:PWR_FLAG",
+      "footprint": "",
+      "pins": {
+        "1": "+3V3"
+      },
+      "mpn": null,
+      "description": "ERC power-source declaration at Pi supply entry",
+      "virtual": true,
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "#FLG002",
+      "value": "PWR_FLAG",
+      "symbol": "power:PWR_FLAG",
+      "footprint": "",
+      "pins": {
+        "1": "+5V"
+      },
+      "mpn": null,
+      "description": "ERC power-source declaration at Pi supply entry",
+      "virtual": true,
+      "exclude_from_bom": true
+    },
+    {
+      "ref": "#FLG003",
+      "value": "PWR_FLAG",
+      "symbol": "power:PWR_FLAG",
+      "footprint": "",
+      "pins": {
+        "1": "GND"
+      },
+      "mpn": null,
+      "description": "ERC power-source declaration at Pi supply entry",
+      "virtual": true,
+      "exclude_from_bom": true
+    }
+  ],
+  "nets": {
+    "+3V3": [
+      "J1.1",
+      "J1.17",
+      "U1.14",
+      "U2.14",
+      "U3.8",
+      "R3.1",
+      "R4.1",
+      "R5.1",
+      "R15.1",
+      "R18.1",
+      "R19.1",
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C5.1",
+      "TP1.1",
+      "#FLG001.1"
+    ],
+    "+5V": [
+      "J1.2",
+      "J1.4",
+      "U4.6",
+      "C4.1",
+      "TP7.1",
+      "#FLG002.1"
+    ],
+    "AUDIO_A_OUT": [
+      "J3.T",
+      "R12.2"
+    ],
+    "AUDIO_B_OUT": [
+      "J4.T",
+      "R13.2"
+    ],
+    "A_AUDIO_AC": [
+      "RV1.3",
+      "C10.2"
+    ],
+    "A_FILTER_A": [
+      "R8.2",
+      "R9.1",
+      "C6.1"
+    ],
+    "A_FILTER_B": [
+      "U3.3",
+      "R9.2",
+      "C7.1"
+    ],
+    "A_FILTER_OUT": [
+      "U3.1",
+      "U3.2",
+      "C6.2",
+      "C10.1",
+      "TP3.1"
+    ],
+    "A_VOLUME_WIPER": [
+      "RV1.2",
+      "R12.1"
+    ],
+    "B_AUDIO_AC": [
+      "RV2.3",
+      "C11.2"
+    ],
+    "B_FILTER_A": [
+      "R10.2",
+      "R11.1",
+      "C8.1"
+    ],
+    "B_FILTER_B": [
+      "U3.5",
+      "R11.2",
+      "C9.1"
+    ],
+    "B_FILTER_OUT": [
+      "U3.6",
+      "U3.7",
+      "C8.2",
+      "C11.1",
+      "TP4.1"
+    ],
+    "B_VOLUME_WIPER": [
+      "RV2.2",
+      "R13.1"
+    ],
+    "GND": [
+      "J1.6",
+      "J1.9",
+      "J1.14",
+      "J1.20",
+      "J1.25",
+      "J1.30",
+      "J1.34",
+      "J1.39",
+      "J3.S",
+      "J4.S",
+      "U1.1",
+      "U1.2",
+      "U1.3",
+      "U1.4",
+      "U1.5",
+      "U1.6",
+      "U1.7",
+      "U1.8",
+      "U1.9",
+      "U1.13",
+      "U2.1",
+      "U2.2",
+      "U2.3",
+      "U2.4",
+      "U2.5",
+      "U2.6",
+      "U2.7",
+      "U2.8",
+      "U2.9",
+      "U2.13",
+      "U3.4",
+      "U4.5",
+      "Q1.1",
+      "SW1.2",
+      "RV1.1",
+      "RV2.1",
+      "R7.2",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C7.2",
+      "C9.2",
+      "D2.1",
+      "D3.1",
+      "TP2.1",
+      "#FLG003.1"
+    ],
+    "LED_A_ANODE": [
+      "R16.2",
+      "D2.2"
+    ],
+    "LED_B_ANODE": [
+      "R17.2",
+      "D3.2"
+    ],
+    "MIDI_LED_A": [
+      "U4.1",
+      "R14.2",
+      "D1.1"
+    ],
+    "MIDI_LED_K": [
+      "J2.5",
+      "U4.2",
+      "D1.2"
+    ],
+    "MIDI_PIN4": [
+      "J2.4",
+      "R14.1"
+    ],
+    "MIDI_RX": [
+      "J1.29",
+      "U4.4",
+      "R15.2",
+      "TP5.1"
+    ],
+    "PI_LED_A": [
+      "J1.15",
+      "R16.1"
+    ],
+    "PI_LED_B": [
+      "J1.16",
+      "R17.1"
+    ],
+    "PI_RESET": [
+      "J1.40",
+      "R6.1"
+    ],
+    "PI_SJ_A_TX": [
+      "J1.8",
+      "R1.1"
+    ],
+    "PI_SJ_B_TX": [
+      "J1.32",
+      "R2.1"
+    ],
+    "RESET_BASE": [
+      "Q1.2",
+      "R6.2",
+      "R7.1"
+    ],
+    "SJ_A_BUSY": [
+      "J1.36",
+      "U1.15"
+    ],
+    "SJ_A_M1": [
+      "U1.12",
+      "R3.2"
+    ],
+    "SJ_A_PWM": [
+      "U1.18",
+      "R8.1"
+    ],
+    "SJ_A_RX": [
+      "U1.10",
+      "R1.2",
+      "R18.2",
+      "TP8.1"
+    ],
+    "SJ_B_BUSY": [
+      "J1.38",
+      "U2.15"
+    ],
+    "SJ_B_M1": [
+      "U2.12",
+      "R4.2"
+    ],
+    "SJ_B_PWM": [
+      "U2.18",
+      "R10.1"
+    ],
+    "SJ_B_RX": [
+      "U2.10",
+      "R2.2",
+      "R19.2",
+      "TP9.1"
+    ],
+    "SJ_RESET_N": [
+      "J1.37",
+      "U1.11",
+      "U2.11",
+      "Q1.3",
+      "SW1.1",
+      "R5.2",
+      "TP6.1"
+    ]
+  },
+  "gpio_assignments": [
+    {
+      "physical_pin": 8,
+      "bcm": 14,
+      "net": "PI_SJ_A_TX",
+      "direction": "Pi output",
+      "function": "UART TX to voiceA",
+      "baud": 9600
+    },
+    {
+      "physical_pin": 32,
+      "bcm": 12,
+      "net": "PI_SJ_B_TX",
+      "direction": "Pi output",
+      "function": "UART TX to voiceB",
+      "baud": 9600
+    },
+    {
+      "physical_pin": 29,
+      "bcm": 5,
+      "net": "MIDI_RX",
+      "direction": "Pi input",
+      "function": "UART RX from MIDI",
+      "baud": 31250
+    },
+    {
+      "physical_pin": 36,
+      "bcm": 16,
+      "net": "SJ_A_BUSY",
+      "direction": "Pi input",
+      "function": "VoiceA buffer half full, activehigh"
+    },
+    {
+      "physical_pin": 38,
+      "bcm": 20,
+      "net": "SJ_B_BUSY",
+      "direction": "Pi input",
+      "function": "VoiceB buffer half full, activehigh"
+    },
+    {
+      "physical_pin": 40,
+      "bcm": 21,
+      "net": "PI_RESET",
+      "direction": "Pi output",
+      "function": "Activehigh requests hardware resetboth throughQ1",
+      "safe_initial_value": 0
+    },
+    {
+      "physical_pin": 15,
+      "bcm": 22,
+      "net": "PI_LED_A",
+      "direction": "Pi output",
+      "function": "VoiceA activityLED",
+      "safe_initial_value": 0
+    },
+    {
+      "physical_pin": 16,
+      "bcm": 23,
+      "net": "PI_LED_B",
+      "direction": "Pi output",
+      "function": "VoiceB activityLED",
+      "safe_initial_value": 0
+    },
+    {
+      "physical_pin": 37,
+      "bcm": 26,
+      "net": "SJ_RESET_N",
+      "direction": "Pi input only",
+      "function": "Observe physical/shared reset and reset both lyric cursors",
+      "input_bias": "disabled",
+      "restriction": "Never configure as an output;physicalbutton/Q1 can ground thisnet"
+    }
+  ],
+  "filter_calculations": {
+    "topology": "Unity-gain Sallen-Key low-pass,one pervoice",
+    "R1_R2_ohm": 3300,
+    "feedback_cap_F": 2.2e-08,
+    "ground_cap_F": 1e-08,
+    "f0_Hz": 3251.5830528151805,
+    "Q": 0.7416198487095662,
+    "attenuation_32kHz_dB": -39.71450835821899,
+    "measurement_status": "Analytical only; listen/measure before ordering an assembly batch"
+  },
+  "firmware_requirements": [
+    "Configure three distinct Pi500 UARTs;disableLinux serial console on synth UARTs;exact overlays/devicepaths verified by firmware owner.",
+    "SetGPIO21 outputlow before normaloperation;high asserts shared hardware reset. Never drive SJ_RESET_N directly from a Pi GPIO.",
+    "MIDI=31250baud8N1;bothSpeakJets factorydefault9600baud8N1. User-ownedchips may retain changed EEPROM baud/settings.",
+    "Set bothSpeakJet D2 outputs to internal bufferhalf-full mode if previousEEPROM settings differ. Suspend feeding when busyhigh and leave headroom for in-flight bytes.",
+    "Do not treat queued phonemes as exact note-off control. Validate sustained-vowel,stop,and clear behavior in firmware on the actualchips.",
+    "Individual voicepanic is a serialcommand/software operation;SW1 andGPIO21 hardware-reset bothvoices together.",
+    "GPIO22/23 LED activity is software-owned;D0Ready andD1Speaking pins intentionally unused.",
+    "Use power supply and cableappropriateforPi500;poweroff before attaching GPIO ribbon. Connector orientation follows physical pin1 markings, not case direction.",
+    "M0 is hard grounded in this revision. Nondefault baudchips can be scanned over supported baudrates or reconfigured in a separate fixture;on-board auto-baud demo-mode entry is intentionally absent.",
+    "GPIO26 (physical37) is a resetmonitorINPUT withbiasdisabled.Neverdriveit.Monitor fallingedge,debounceSW1,thenwaitforresetreleaseandchipstartupbeforereinitializingbothvoicesandrewindinglyrics.",
+    "Do not enable enable_rp1_uart=1 for this peripheral: firmwaredebugtrafficwouldbesenttoGPIO14/15.ResetthesynthsonceUARTsetupiscomplete."
+  ],
+  "layout_requirements": [
+    "KeepMIDIinputside pins4/5,optoLED,andprotectiondiode electrically isolatedfrom boardGND;no copper pour crossing the optocoupler isolation gap.",
+    "Placeeach100n decoupler adjacentto the correspondingIC supplypins;C5 at3.3V entry.",
+    "KeepSK feedbackcapacitors andopampinputs short;keepPWM andUART awayfrom filteredanalog signals.",
+    "Use continuous boardGND on outputside;returnaudiojack sleeves nearanalogground,not through narrowdigitalcurrentpaths.",
+    "PlaceGPIOheader key andsilkscreenpin1 visibly;verifyribbon mappingtopin1withPi500 beforepower.",
+    "R12/R13 belong afterpotwipers andbeforeoutputjacks;jacknormal contacts mustremainisolated.",
+    "Do not substituteH11L2M orH11L3M forH11L1M withoutreceivercurrent review.",
+    "10nF capacitors go fromfilter secondnodes toGND;22nF capacitors go fromfirstnodes toopampoutputs.",
+    "Q1 usesTO-92_Inline_Wide with2.54mmpadpitch;do notrestorestock1.27mminlinefootprint whosepadgap isbelowthe0.25mmdesignclearance."
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Magnevation SpeakJet User Manual Rev1.1 (2004)",
+      "url": "https://people.ece.cornell.edu/land/courses/ece4760/Speech/speakjetusermanual.pdf",
+      "supports": "SpeakJet pinout,2.0–5.5V supply,unused event grounds,M0/M1/reset bias,9600default serial,32kHzPWM,flow-control defaults"
+    },
+    {
+      "id": "S2",
+      "title": "onsemi H11L1M/H11L2M/H11L3M datasheet Rev4 (2024)",
+      "url": "https://www.onsemi.com/pdf/datasheet/h11l3m-d.pdf",
+      "supports": "H11L1M DIP6pinout,open-collector output,3–15Vsupply,1.6mAmax turn-on,5V timing specifications"
+    },
+    {
+      "id": "S3",
+      "title": "Microchip MCP6001/2/4 datasheet DS20001733L",
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "supports": "MCP6002 PDIP8pinout,1.8–6V,rail-to-rail,1MHzbandwidth,unity-gain operation"
+    },
+    {
+      "id": "S4",
+      "title": "MIDI1.0 Electrical Specification Update CA-033 (2014)",
+      "url": "https://www.midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf",
+      "supports": "31250baud8N1,receiver220ohm,opticalisolation,reverse diode,no DCground on MIDIINpin2 or shield"
+    },
+    {
+      "id": "S5",
+      "title": "Kycon KCDX-5S-N manufacturer drawing",
+      "url": "https://www.kycon.com/Pub_Eng_Draw/KCDX-5S-N.pdf",
+      "supports": "DINconnector drawing is BOTTOMVIEW; custom footprint must mirror correctly"
+    },
+    {
+      "id": "S6",
+      "title": "Raspberry Pi official GPIO documentation",
+      "url": "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/gpio-on-raspberry-pi.adoc",
+      "supports": "Physical GPIO numbering,3.3V logic,Pi500 keyboard-header orientation"
+    },
+    {
+      "id": "S7",
+      "title": "Raspberry Pi official interface and UART configuration documentation",
+      "url": "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/configuration/interfaces.adoc",
+      "supports": "Pi500 uses uart0-pi5 through uart4-pi5 overlays; serialconsole/firmwaredebug traffic must be suppressed on synthesizer UART"
+    }
+  ],
+  "connectivity_freeze": "2026-12-03: allpin/netconnectivity frozen afterGPIO26resetmonitor addition;remaining changesareMPN/footprintmetadataonly"
+}

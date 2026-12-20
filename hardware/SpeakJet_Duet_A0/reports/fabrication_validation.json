@@ -1,0 +1,51 @@
+{
+  "parser": "gerbonara 1.6.3",
+  "layers": [
+    [
+      "top",
+      "copper"
+    ],
+    [
+      "top",
+      "mask"
+    ],
+    [
+      "top",
+      "silk"
+    ],
+    [
+      "bottom",
+      "copper"
+    ],
+    [
+      "bottom",
+      "mask"
+    ],
+    [
+      "bottom",
+      "silk"
+    ],
+    [
+      "mechanical",
+      "outline"
+    ]
+  ],
+  "plated_drills": 202,
+  "nonplated_drills": 4,
+  "outline_bounds_including_0_05mm_stroke": [
+    [
+      -0.025000000000250024,
+      -70.025
+    ],
+    [
+      90.025,
+      0.025000000000250024
+    ]
+  ],
+  "parser_notes": [
+    "fabrication/gerbers/SpeakJet_Duet-NPTH.drl:12 \"G90\": G90 header statement found after end of header",
+    "fabrication/gerbers/SpeakJet_Duet-PTH.drl:28 \"G90\": G90 header statement found after end of header"
+  ],
+  "source_board_sha256": "8d0bc821a78eb4dbc7b2cf80566b7206c8a0396d0882ce5023f4e2a37db9bbce",
+  "result": "PASS"
+}

@@ -1,0 +1,2409 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/workspace/scratch/d3a35ac39fd9/speakjet_duet/hardware/SpeakJet_Duet.kicad_sch</source>
+    <date>2026-12-03T07:41:24</date>
+    <tool>Eeschema 10.0.8</tool>
+    <textvar name="PROJECT">SPEAKJET DUET</textvar>
+    <textvar name="REVISION">A0</textvar>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>GPIO and SpeakJet voice engines</title>
+        <company>SpeakJet Duet</company>
+        <rev>A0</rev>
+        <date>2026-12-03</date>
+        <source>SpeakJet_Duet.kicad_sch</source>
+        <comment number="1" value="Through-hole Raspberry Pi GPIO synthesizer | two independent voices"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="2" name="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/">
+      <title_block>
+        <title>Audio filters and MIDI input</title>
+        <company>SpeakJet Duet</company>
+        <rev>A0</rev>
+        <date>2026-12-03</date>
+        <source>Audio_MIDI.kicad_sch</source>
+        <comment number="1" value="Through-hole Raspberry Pi GPIO synthesizer | two independent voices"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100n</value>
+      <footprint>Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</footprint>
+      <description>U1local decoupling</description>
+      <fields>
+        <field name="Mouser">80-C315C104K5R5TATU</field>
+        <field name="MPN">C315C104K5R5TA7301</field>
+        <field name="Footprint">Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">U1local decoupling</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-C315C104K5R5TATU"/>
+      <property name="MPN" value="C315C104K5R5TA7301"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b8d2e8cc-340f-5ca8-b6fc-314e3e162842</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>100n</value>
+      <footprint>Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</footprint>
+      <description>U2local decoupling</description>
+      <fields>
+        <field name="Mouser">80-C315C104K5R5TATU</field>
+        <field name="MPN">C315C104K5R5TA7301</field>
+        <field name="Footprint">Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">U2local decoupling</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-C315C104K5R5TATU"/>
+      <property name="MPN" value="C315C104K5R5TA7301"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ac4fa7e5-2a3c-5c0b-acb7-2b9f799b31bd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>10u</value>
+      <footprint>Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</footprint>
+      <description>3.3V entry bulk capacitor,positive pin1</description>
+      <fields>
+        <field name="Mouser">667-EEU-FR1H100</field>
+        <field name="MPN">EEU-FR1H100</field>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">3.3V entry bulk capacitor,positive pin1</field>
+      </fields>
+      <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
+      <property name="Mouser" value="667-EEU-FR1H100"/>
+      <property name="MPN" value="EEU-FR1H100"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="CP_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ce78ecf6-fda2-551f-bfb0-24690992b43c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D2">
+      <value>RED</value>
+      <footprint>LED_THT:LED_D3.0mm</footprint>
+      <description>VoiceAsoftware-controlled activity LED;pin1 cathode,2anode</description>
+      <fields>
+        <field name="Mouser">604-WP710A10LID</field>
+        <field name="MPN">WP710A10LID</field>
+        <field name="Footprint">LED_THT:LED_D3.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceAsoftware-controlled activity LED;pin1 cathode,2anode</field>
+      </fields>
+      <libsource lib="Device" part="LED" description="Light emitting diode"/>
+      <property name="Mouser" value="604-WP710A10LID"/>
+      <property name="MPN" value="WP710A10LID"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="LED diode"/>
+      <property name="ki_fp_filters" value="LED* LED_SMD:* LED_THT:*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>63c6083d-d82b-509d-8939-160c38f4d2c1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D3">
+      <value>RED</value>
+      <footprint>LED_THT:LED_D3.0mm</footprint>
+      <description>VoiceBsoftware-controlled activity LED;pin1 cathode,2anode</description>
+      <fields>
+        <field name="Mouser">604-WP710A10LID</field>
+        <field name="MPN">WP710A10LID</field>
+        <field name="Footprint">LED_THT:LED_D3.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceBsoftware-controlled activity LED;pin1 cathode,2anode</field>
+      </fields>
+      <libsource lib="Device" part="LED" description="Light emitting diode"/>
+      <property name="Mouser" value="604-WP710A10LID"/>
+      <property name="MPN" value="WP710A10LID"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="LED diode"/>
+      <property name="ki_fp_filters" value="LED* LED_SMD:* LED_THT:*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>df34a7b6-c4c7-591c-9821-901b4da474a4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>GPIO_2x20</value>
+      <footprint>SpeakJetDuet:IDC40_Wurth_61204021621_Vertical</footprint>
+      <description>Keyed 40-way Pi GPIO ribbon header; physical pin numbering, not BCM numbering</description>
+      <fields>
+        <field name="Mouser">710-61204021621</field>
+        <field name="MPN">61204021621</field>
+        <field name="Footprint">SpeakJetDuet:IDC40_Wurth_61204021621_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description">Keyed 40-way Pi GPIO ribbon header; physical pin numbering, not BCM numbering</field>
+      </fields>
+      <libsource lib="Connector_Generic" part="Conn_02x20_Odd_Even" description="Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"/>
+      <property name="Mouser" value="710-61204021621"/>
+      <property name="MPN" value="61204021621"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="Connector*:*_2x??_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b2dc0b72-49f7-51b4-8047-552b7fac3c06</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="5"/>
+            <pin num="7"/>
+            <pin num="9"/>
+            <pin num="11"/>
+            <pin num="13"/>
+            <pin num="15"/>
+            <pin num="17"/>
+            <pin num="19"/>
+            <pin num="21"/>
+            <pin num="23"/>
+            <pin num="25"/>
+            <pin num="27"/>
+            <pin num="29"/>
+            <pin num="31"/>
+            <pin num="33"/>
+            <pin num="35"/>
+            <pin num="37"/>
+            <pin num="39"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="6"/>
+            <pin num="8"/>
+            <pin num="10"/>
+            <pin num="12"/>
+            <pin num="14"/>
+            <pin num="16"/>
+            <pin num="18"/>
+            <pin num="20"/>
+            <pin num="22"/>
+            <pin num="24"/>
+            <pin num="26"/>
+            <pin num="28"/>
+            <pin num="30"/>
+            <pin num="32"/>
+            <pin num="34"/>
+            <pin num="36"/>
+            <pin num="38"/>
+            <pin num="40"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q1">
+      <value>2N3904</value>
+      <footprint>Package_TO_SOT_THT:TO-92_Inline_Wide</footprint>
+      <description>Safe shared active-low SpeakJet reset driver, driven active-high by Pi GPIO21</description>
+      <fields>
+        <field name="Mouser">512-2N3904BU</field>
+        <field name="MPN">2N3904BU</field>
+        <field name="Footprint">Package_TO_SOT_THT:TO-92_Inline_Wide</field>
+        <field name="Datasheet"/>
+        <field name="Description">Safe shared active-low SpeakJet reset driver, driven active-high by Pi GPIO21</field>
+      </fields>
+      <libsource lib="Transistor_BJT" part="2N3904" description="0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92"/>
+      <property name="Mouser" value="512-2N3904BU"/>
+      <property name="MPN" value="2N3904BU"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="NPN Transistor"/>
+      <property name="ki_fp_filters" value="TO?92*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cd0a98bb-1f62-52d8-b022-bed99f60fc5f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>330</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>UART A series damping/protection</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-330R</field>
+        <field name="MPN">MFR-25FBF52-330R</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">UART A series damping/protection</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-330R"/>
+      <property name="MPN" value="MFR-25FBF52-330R"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>42ab6e0f-fe15-547f-abcb-6d7b4a97fb74</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>330</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>UART B series damping/protection</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-330R</field>
+        <field name="MPN">MFR-25FBF52-330R</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">UART B series damping/protection</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-330R"/>
+      <property name="MPN" value="MFR-25FBF52-330R"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>912dbfd5-a96c-54d6-9a4d-0eab3c1597e5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>10k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>Normal-mode pull-up voiceA</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-10K</field>
+        <field name="MPN">MFR-25FBF52-10K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Normal-mode pull-up voiceA</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-10K"/>
+      <property name="MPN" value="MFR-25FBF52-10K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f088b0fc-2eee-5be3-9a4c-fa807ad594c8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R4">
+      <value>10k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>Normal-mode pull-up voiceB</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-10K</field>
+        <field name="MPN">MFR-25FBF52-10K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Normal-mode pull-up voiceB</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-10K"/>
+      <property name="MPN" value="MFR-25FBF52-10K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>973f3f2b-7c2c-5769-8bbc-b8c52884ac79</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>4.7k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>Shared reset pull-up;4.7k improves reset-high margin against GPIO26 boot pull-down</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-4K7</field>
+        <field name="MPN">MFR-25FBF52-4K7</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Shared reset pull-up;4.7k improves reset-high margin against GPIO26 boot pull-down</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-4K7"/>
+      <property name="MPN" value="MFR-25FBF52-4K7"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>37cb4353-8f1c-5165-a360-19cdf07c99c9</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>10k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>Reset transistor base current limit</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-10K</field>
+        <field name="MPN">MFR-25FBF52-10K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Reset transistor base current limit</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-10K"/>
+      <property name="MPN" value="MFR-25FBF52-10K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fc84c398-8775-544b-b0a8-dc2967e3dca0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R7">
+      <value>100k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>Reset transistor base pull-down</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-100K</field>
+        <field name="MPN">MFR-25FBF52-100K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Reset transistor base pull-down</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-100K"/>
+      <property name="MPN" value="MFR-25FBF52-100K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d283e492-151e-5e8a-9b8f-49d4719f7f66</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R16">
+      <value>1k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>GPIO-driven voiceA LED current limit</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-1K</field>
+        <field name="MPN">MFR-25FBF52-1K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">GPIO-driven voiceA LED current limit</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-1K"/>
+      <property name="MPN" value="MFR-25FBF52-1K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>471d0bf2-15ad-5275-a572-94211a7fe0b5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R17">
+      <value>1k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>GPIO-driven voiceB LED current limit</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-1K</field>
+        <field name="MPN">MFR-25FBF52-1K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">GPIO-driven voiceB LED current limit</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-1K"/>
+      <property name="MPN" value="MFR-25FBF52-1K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8ed577dd-28c5-5828-8812-33216aeaa3d6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R18">
+      <value>10k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>UART idle-high pull-up while Pi GPIOunconfigured</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-10K</field>
+        <field name="MPN">MFR-25FBF52-10K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">UART idle-high pull-up while Pi GPIOunconfigured</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-10K"/>
+      <property name="MPN" value="MFR-25FBF52-10K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>57b2b989-7ae6-55fe-a032-51142f3390df</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R19">
+      <value>10k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>UART idle-high pull-up while Pi GPIOunconfigured</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-10K</field>
+        <field name="MPN">MFR-25FBF52-10K</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">UART idle-high pull-up while Pi GPIOunconfigured</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-10K"/>
+      <property name="MPN" value="MFR-25FBF52-10K"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>de8839c3-bac7-5e46-be2c-d95fc6cc4b22</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="SW1">
+      <value>RESET BOTH</value>
+      <footprint>Button_Switch_THT:SW_PUSH_6mm</footprint>
+      <description>Normally-open momentary hardware reset; parallel to transistor collector/emitter</description>
+      <fields>
+        <field name="Mouser">611-PTS645SL502</field>
+        <field name="MPN">PTS645SL50-2 LFS</field>
+        <field name="Footprint">Button_Switch_THT:SW_PUSH_6mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Normally-open momentary hardware reset; parallel to transistor collector/emitter</field>
+      </fields>
+      <libsource lib="Switch" part="SW_Push" description="Push button switch, generic, two pins"/>
+      <property name="Mouser" value="611-PTS645SL502"/>
+      <property name="MPN" value="PTS645SL50-2 LFS"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="ki_keywords" value="switch normally-open pushbutton push-button"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d9ca00a3-6af7-5247-9dfd-2fad2a0e03f3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP1">
+      <value>+3V3</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7a26e556-ea9b-5c8b-8857-d0e2b1b47546</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP2">
+      <value>GND</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0791f3e3-afe6-5e76-b321-b06d8c9da4f7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP6">
+      <value>SJ_RESET_N</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b576f21e-225d-5254-9513-88bf09f90c44</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP7">
+      <value>+5V</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad;no purchasedpart</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad;no purchasedpart</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c537fe31-209c-538c-ab65-6f2bcc0ffc84</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP8">
+      <value>SJ_A_RX</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad;no purchasedpart</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad;no purchasedpart</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bbc46f67-2aa9-500a-8625-e3e78bacdcae</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP9">
+      <value>SJ_B_RX</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad;no purchasedpart</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad;no purchasedpart</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fb1409e2-8299-587c-9f12-8f7ccd906a81</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>SpeakJet</value>
+      <footprint>Package_DIP:DIP-18_W7.62mm_Socket</footprint>
+      <description>Voice A; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">SpeakJet DIP-18 (user supplied)</field>
+        <field name="Footprint">Package_DIP:DIP-18_W7.62mm_Socket</field>
+        <field name="Datasheet"/>
+        <field name="Description">Voice A; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="SpeakJet" description="Magnevation SpeakJet DIP-18; pinout from User Manual Rev 1.1"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="SpeakJet DIP-18 (user supplied)"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>99c083f7-64b4-5088-b470-b0b187636f82</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="14"/>
+            <pin num="5"/>
+            <pin num="18"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>SpeakJet</value>
+      <footprint>Package_DIP:DIP-18_W7.62mm_Socket</footprint>
+      <description>Voice B; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">SpeakJet DIP-18 (user supplied)</field>
+        <field name="Footprint">Package_DIP:DIP-18_W7.62mm_Socket</field>
+        <field name="Datasheet"/>
+        <field name="Description">Voice B; 3.3V, normal mode, default9600baud, D2 active-high flow control; socket required</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="SpeakJet" description="Magnevation SpeakJet DIP-18; pinout from User Manual Rev 1.1"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="SpeakJet DIP-18 (user supplied)"/>
+      <property name="Sheetname" value="SpeakJet_Duet"/>
+      <property name="Sheetfile" value="SpeakJet_Duet.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>06b1f082-75a6-5fcc-8725-a43fb2538c7c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="14"/>
+            <pin num="5"/>
+            <pin num="18"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>100n</value>
+      <footprint>Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</footprint>
+      <description>U3local decoupling</description>
+      <fields>
+        <field name="Mouser">80-C315C104K5R5TATU</field>
+        <field name="MPN">C315C104K5R5TA7301</field>
+        <field name="Footprint">Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">U3local decoupling</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-C315C104K5R5TATU"/>
+      <property name="MPN" value="C315C104K5R5TA7301"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>8ea9db0b-b5fe-533b-96a1-abe74d7522d2</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>100n</value>
+      <footprint>Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</footprint>
+      <description>U4local decoupling</description>
+      <fields>
+        <field name="Mouser">80-C315C104K5R5TATU</field>
+        <field name="MPN">C315C104K5R5TA7301</field>
+        <field name="Footprint">Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">U4local decoupling</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-C315C104K5R5TATU"/>
+      <property name="MPN" value="C315C104K5R5TA7301"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>43c61111-8726-5e75-9d09-24ccd0910905</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6">
+      <value>22n</value>
+      <footprint>Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</footprint>
+      <description>VoiceA filter feedback capacitor</description>
+      <fields>
+        <field name="Mouser">80-R82EC2220DQ50J</field>
+        <field name="MPN">R82EC2220DQ50J</field>
+        <field name="Footprint">Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceA filter feedback capacitor</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-R82EC2220DQ50J"/>
+      <property name="MPN" value="R82EC2220DQ50J"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>f7d3ec09-d3b1-54c3-a28c-066141a3368b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7">
+      <value>10n</value>
+      <footprint>Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</footprint>
+      <description>VoiceA filter ground capacitor</description>
+      <fields>
+        <field name="Mouser">80-R82EC2100DQ50J</field>
+        <field name="MPN">R82EC2100DQ50J</field>
+        <field name="Footprint">Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceA filter ground capacitor</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-R82EC2100DQ50J"/>
+      <property name="MPN" value="R82EC2100DQ50J"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>c05c7d4a-0ace-531e-a9cb-1011df5f3daf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C8">
+      <value>22n</value>
+      <footprint>Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</footprint>
+      <description>VoiceB filter feedback capacitor</description>
+      <fields>
+        <field name="Mouser">80-R82EC2220DQ50J</field>
+        <field name="MPN">R82EC2220DQ50J</field>
+        <field name="Footprint">Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceB filter feedback capacitor</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-R82EC2220DQ50J"/>
+      <property name="MPN" value="R82EC2220DQ50J"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>546932f6-b4d1-5c3e-a7fa-76543b60129d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C9">
+      <value>10n</value>
+      <footprint>Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</footprint>
+      <description>VoiceB filter ground capacitor</description>
+      <fields>
+        <field name="Mouser">80-R82EC2100DQ50J</field>
+        <field name="MPN">R82EC2100DQ50J</field>
+        <field name="Footprint">Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceB filter ground capacitor</field>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Mouser" value="80-R82EC2100DQ50J"/>
+      <property name="MPN" value="R82EC2100DQ50J"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>96904c17-c831-5f82-befa-93cd70741069</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C10">
+      <value>10u</value>
+      <footprint>Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</footprint>
+      <description>VoiceAoutput DC blocking; positive pin1 toward amplifier</description>
+      <fields>
+        <field name="Mouser">667-EEU-FR1H100</field>
+        <field name="MPN">EEU-FR1H100</field>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceAoutput DC blocking; positive pin1 toward amplifier</field>
+      </fields>
+      <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
+      <property name="Mouser" value="667-EEU-FR1H100"/>
+      <property name="MPN" value="EEU-FR1H100"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="CP_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>daaf7f42-0953-5533-99e4-1c029a842b54</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C11">
+      <value>10u</value>
+      <footprint>Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</footprint>
+      <description>VoiceBoutput DC blocking; positive pin1 toward amplifier</description>
+      <fields>
+        <field name="Mouser">667-EEU-FR1H100</field>
+        <field name="MPN">EEU-FR1H100</field>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D5.0mm_P2.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceBoutput DC blocking; positive pin1 toward amplifier</field>
+      </fields>
+      <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
+      <property name="Mouser" value="667-EEU-FR1H100"/>
+      <property name="MPN" value="EEU-FR1H100"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="CP_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>4047db5f-9459-56e6-b22b-41993ff8cd5e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>1N4148</value>
+      <footprint>SpeakJetDuet:D_DO35_P7.62_K_Right</footprint>
+      <description>Antiparallel reverse-voltage protection across optocoupler LED; pin1 cathode at opto anode</description>
+      <fields>
+        <field name="Mouser">78-1N4148-TAP</field>
+        <field name="MPN">1N4148-TAP</field>
+        <field name="Footprint">SpeakJetDuet:D_DO35_P7.62_K_Right</field>
+        <field name="Datasheet"/>
+        <field name="Description">Antiparallel reverse-voltage protection across optocoupler LED; pin1 cathode at opto anode</field>
+      </fields>
+      <libsource lib="Device" part="D" description="Diode"/>
+      <property name="Mouser" value="78-1N4148-TAP"/>
+      <property name="MPN" value="1N4148-TAP"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="diode"/>
+      <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>090fd66d-4ef6-5cbc-8048-8322b29baf03</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>KCDX-5S-N</value>
+      <footprint>SpeakJetDuet:DIN5_Kycon_KCDX-5S-N_Horizontal</footprint>
+      <description>DIN 5-pin MIDI IN. Pins1,2,3 and any shield/solder lugs have no DC path to board GND.</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">KCDX-5S-N</field>
+        <field name="Footprint">SpeakJetDuet:DIN5_Kycon_KCDX-5S-N_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">DIN 5-pin MIDI IN. Pins1,2,3 and any shield/solder lugs have no DC path to board GND.</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="DIN5_MIDI" description="5-pin DIN connector (5-pin DIN-5 stereo)"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="KCDX-5S-N"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="circular DIN connector stereo audio"/>
+      <property name="ki_fp_filters" value="DIN*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>85bbcc0a-17f4-5837-aecb-ad0a288173be</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="4"/>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="5"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J3">
+      <value>NMJ4HFD2</value>
+      <footprint>SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal</footprint>
+      <description>Voice A mono line output, unused normal contacts left unconnected</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">NMJ4HFD2</field>
+        <field name="Footprint">SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Voice A mono line output, unused normal contacts left unconnected</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="NMJ4HFD2" description="Audio Jack, 2 Poles (Mono / TS), Switched Pole (Normalling)"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="NMJ4HFD2"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="audio jack receptacle mono headphones phone TS connector"/>
+      <property name="ki_fp_filters" value="Jack*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>8dcb59bc-654a-5d5f-b82d-078d3c080c58</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="S"/>
+            <pin num="SN"/>
+            <pin num="T"/>
+            <pin num="TN"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J4">
+      <value>NMJ4HFD2</value>
+      <footprint>SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal</footprint>
+      <description>Voice B mono line output, unused normal contacts left unconnected</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">NMJ4HFD2</field>
+        <field name="Footprint">SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">Voice B mono line output, unused normal contacts left unconnected</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="NMJ4HFD2" description="Audio Jack, 2 Poles (Mono / TS), Switched Pole (Normalling)"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="NMJ4HFD2"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="audio jack receptacle mono headphones phone TS connector"/>
+      <property name="ki_fp_filters" value="Jack*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>ed4b6ee3-f5d3-5786-ad58-d1c0ba7466ec</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="S"/>
+            <pin num="SN"/>
+            <pin num="T"/>
+            <pin num="TN"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R8">
+      <value>3.3k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>VoiceA Sallen-Key input resistor</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-3K3</field>
+        <field name="MPN">MFR-25FBF52-3K3</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceA Sallen-Key input resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-3K3"/>
+      <property name="MPN" value="MFR-25FBF52-3K3"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>227f5725-e3a1-522e-8dbb-18f12d7320bb</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R9">
+      <value>3.3k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>VoiceA Sallen-Key second resistor</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-3K3</field>
+        <field name="MPN">MFR-25FBF52-3K3</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceA Sallen-Key second resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-3K3"/>
+      <property name="MPN" value="MFR-25FBF52-3K3"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>6f1891c3-8919-562b-84ef-11be72d466cf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R10">
+      <value>3.3k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>VoiceB Sallen-Key input resistor</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-3K3</field>
+        <field name="MPN">MFR-25FBF52-3K3</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceB Sallen-Key input resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-3K3"/>
+      <property name="MPN" value="MFR-25FBF52-3K3"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>4e47d352-7aac-581a-82c6-f121bc533a3c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R11">
+      <value>3.3k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>VoiceB Sallen-Key second resistor</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-3K3</field>
+        <field name="MPN">MFR-25FBF52-3K3</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceB Sallen-Key second resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-3K3"/>
+      <property name="MPN" value="MFR-25FBF52-3K3"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>f7e476f8-bb78-5d43-aebf-807daf6f23e4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R12">
+      <value>220</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>OutputA cable isolation/short current limit</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-220R</field>
+        <field name="MPN">MFR-25FBF52-220R</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">OutputA cable isolation/short current limit</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-220R"/>
+      <property name="MPN" value="MFR-25FBF52-220R"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>a40a04a1-31be-59dc-8daf-da94f1e6f710</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R13">
+      <value>220</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>OutputB cable isolation/short current limit</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-220R</field>
+        <field name="MPN">MFR-25FBF52-220R</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">OutputB cable isolation/short current limit</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-220R"/>
+      <property name="MPN" value="MFR-25FBF52-220R"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>c088f453-6475-53f3-9455-c830a7fd07a0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R14">
+      <value>220</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>MIDI receiver input current-limit resistor</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-220R</field>
+        <field name="MPN">MFR-25FBF52-220R</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">MIDI receiver input current-limit resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-220R"/>
+      <property name="MPN" value="MFR-25FBF52-220R"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>81c9889d-967d-5052-84f9-4168f74f8b38</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R15">
+      <value>2.2k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <description>MIDI open collector pull-up toPi-safe3.3V</description>
+      <fields>
+        <field name="Mouser">603-MFR-25FBF52-2K2</field>
+        <field name="MPN">MFR-25FBF52-2K2</field>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">MIDI open collector pull-up toPi-safe3.3V</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Mouser" value="603-MFR-25FBF52-2K2"/>
+      <property name="MPN" value="MFR-25FBF52-2K2"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>62d2a92e-04e5-581c-a5f2-b6146d035a55</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="RV1">
+      <value>10k log A103</value>
+      <footprint>SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal</footprint>
+      <description>VoiceAlevel;1=CCW/GND,2=wiper,3=CW/audio</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">PTV09A-2020S-A103</field>
+        <field name="Footprint">SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceAlevel;1=CCW/GND,2=wiper,3=CW/audio</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="Pot_Log_10k" description="Potentiometer"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="PTV09A-2020S-A103"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="resistor variable"/>
+      <property name="ki_fp_filters" value="Potentiometer*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>101a6a69-74f8-50d5-95c0-b13c3fc9cb4d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="RV2">
+      <value>10k log A103</value>
+      <footprint>SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal</footprint>
+      <description>VoiceBlevel;1=CCW/GND,2=wiper,3=CW/audio</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">PTV09A-2020S-A103</field>
+        <field name="Footprint">SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description">VoiceBlevel;1=CCW/GND,2=wiper,3=CW/audio</field>
+      </fields>
+      <libsource lib="SpeakJetDuet" part="Pot_Log_10k" description="Potentiometer"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="PTV09A-2020S-A103"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="resistor variable"/>
+      <property name="ki_fp_filters" value="Potentiometer*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>ed6c427c-f775-5fce-b130-c023e93c92c9</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP3">
+      <value>A_FILTER_OUT</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>32923245-e265-5b00-8d8b-6bf200cc9a0b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP4">
+      <value>B_FILTER_OUT</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>c627937a-f9f5-5331-8f3a-430bb9083a2a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP5">
+      <value>MIDI_RX</value>
+      <footprint>TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</footprint>
+      <description>Bare plated test pad; no purchased part</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">None</field>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">Bare plated test pad; no purchased part</field>
+      </fields>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="None"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="test point tp"/>
+      <property name="ki_fp_filters" value="Pin* Test*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>75310314-04e2-5780-bf72-0e3951be4b62</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>MCP6002-I/P</value>
+      <footprint>Package_DIP:DIP-8_W7.62mm_Socket</footprint>
+      <description>Dual unity followers, one Sallen-Key filter per voice; supply3.3V</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">MCP6002-I/P</field>
+        <field name="Footprint">Package_DIP:DIP-8_W7.62mm_Socket</field>
+        <field name="Datasheet"/>
+        <field name="Description">Dual unity followers, one Sallen-Key filter per voice; supply3.3V</field>
+      </fields>
+      <libsource lib="Amplifier_Operational" part="MCP6002-xP" description="1MHz, Low-Power Op Amp, DIP-8"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="MCP6002-I/P"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="dual opamp"/>
+      <property name="ki_fp_filters" value="SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>f5893c98-b51b-52a9-9b85-f35f204bb3fd 2684e588-3a04-5213-adc6-a19157ddd7eb 218aeb5c-a909-5dd7-8473-764f3e3b53db</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+        <unit name="B">
+          <pins>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+          </pins>
+        </unit>
+        <unit name="C">
+          <pins>
+            <pin num="8"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U4">
+      <value>H11L1M</value>
+      <footprint>Package_DIP:DIP-6_W7.62mm_Socket</footprint>
+      <description>Schmitt-trigger optocoupler;5V detector supply, open-collector output with3.3V pull-up</description>
+      <fields>
+        <field name="Mouser"/>
+        <field name="MPN">H11L1M</field>
+        <field name="Footprint">Package_DIP:DIP-6_W7.62mm_Socket</field>
+        <field name="Datasheet"/>
+        <field name="Description">Schmitt-trigger optocoupler;5V detector supply, open-collector output with3.3V pull-up</field>
+      </fields>
+      <libsource lib="Isolator" part="H11L1" description="Schmitt Trigger Output Optocoupler, High Speed, DIP-6, 1.6mA turn on threshold"/>
+      <property name="Mouser" value=""/>
+      <property name="MPN" value="H11L1M"/>
+      <property name="Sheetname" value="Audio outputs and MIDI input"/>
+      <property name="Sheetfile" value="Audio_MIDI.kicad_sch"/>
+      <property name="ki_keywords" value="High Speed Schmitt Optocoupler"/>
+      <property name="ki_fp_filters" value="DIP*W7.62mm* DIP*W10.16mm* SMDIP*W9.53mm*"/>
+      <sheetpath names="/Audio outputs and MIDI input/" tstamps="/38bd1a39-bcea-5688-bccb-f1766f73376b/"/>
+      <tstamps>178903dc-9797-565e-a19b-e0361fdce6a3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="6"/>
+            <pin num="5"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Amplifier_Operational" part="MCP6002-xP">
+      <description>1MHz, Low-Power Op Amp, DIP-8</description>
+      <docs>http://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf</docs>
+      <footprints>
+        <fp>SOIC*3.9x4.9mm*P1.27mm*</fp>
+        <fp>DIP*W7.62mm*</fp>
+        <fp>TO*99*</fp>
+        <fp>OnSemi*Micro8*</fp>
+        <fp>TSSOP*3x3mm*P0.65mm*</fp>
+        <fp>TSSOP*4.4x3mm*P0.65mm*</fp>
+        <fp>MSOP*3x3mm*P0.65mm*</fp>
+        <fp>SSOP*3.9x4.9mm*P0.635mm*</fp>
+        <fp>LFCSP*2x2mm*P0.5mm*</fp>
+        <fp>*SIP*</fp>
+        <fp>SOIC*5.3x6.2mm*P1.27mm*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">MCP6002-xP</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">http://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf</field>
+        <field name="Description">1MHz, Low-Power Op Amp, DIP-8</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="output"/>
+        <pin num="2" name="-" type="input"/>
+        <pin num="3" name="+" type="input"/>
+        <pin num="4" name="V-" type="power_in"/>
+        <pin num="5" name="+" type="input"/>
+        <pin num="6" name="-" type="input"/>
+        <pin num="7" name="" type="output"/>
+        <pin num="8" name="V+" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector" part="TestPoint">
+      <description>test point</description>
+      <footprints>
+        <fp>Pin*</fp>
+        <fp>Test*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">TP</field>
+        <field name="Value">TestPoint</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">test point</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Connector_Generic" part="Conn_02x20_Odd_Even">
+      <description>Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)</description>
+      <footprints>
+        <fp>Connector*:*_2x??_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Conn_02x20_Odd_Even</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="Pin_1" type="passive"/>
+        <pin num="2" name="Pin_2" type="passive"/>
+        <pin num="3" name="Pin_3" type="passive"/>
+        <pin num="4" name="Pin_4" type="passive"/>
+        <pin num="5" name="Pin_5" type="passive"/>
+        <pin num="6" name="Pin_6" type="passive"/>
+        <pin num="7" name="Pin_7" type="passive"/>
+        <pin num="8" name="Pin_8" type="passive"/>
+        <pin num="9" name="Pin_9" type="passive"/>
+        <pin num="10" name="Pin_10" type="passive"/>
+        <pin num="11" name="Pin_11" type="passive"/>
+        <pin num="12" name="Pin_12" type="passive"/>
+        <pin num="13" name="Pin_13" type="passive"/>
+        <pin num="14" name="Pin_14" type="passive"/>
+        <pin num="15" name="Pin_15" type="passive"/>
+        <pin num="16" name="Pin_16" type="passive"/>
+        <pin num="17" name="Pin_17" type="passive"/>
+        <pin num="18" name="Pin_18" type="passive"/>
+        <pin num="19" name="Pin_19" type="passive"/>
+        <pin num="20" name="Pin_20" type="passive"/>
+        <pin num="21" name="Pin_21" type="passive"/>
+        <pin num="22" name="Pin_22" type="passive"/>
+        <pin num="23" name="Pin_23" type="passive"/>
+        <pin num="24" name="Pin_24" type="passive"/>
+        <pin num="25" name="Pin_25" type="passive"/>
+        <pin num="26" name="Pin_26" type="passive"/>
+        <pin num="27" name="Pin_27" type="passive"/>
+        <pin num="28" name="Pin_28" type="passive"/>
+        <pin num="29" name="Pin_29" type="passive"/>
+        <pin num="30" name="Pin_30" type="passive"/>
+        <pin num="31" name="Pin_31" type="passive"/>
+        <pin num="32" name="Pin_32" type="passive"/>
+        <pin num="33" name="Pin_33" type="passive"/>
+        <pin num="34" name="Pin_34" type="passive"/>
+        <pin num="35" name="Pin_35" type="passive"/>
+        <pin num="36" name="Pin_36" type="passive"/>
+        <pin num="37" name="Pin_37" type="passive"/>
+        <pin num="38" name="Pin_38" type="passive"/>
+        <pin num="39" name="Pin_39" type="passive"/>
+        <pin num="40" name="Pin_40" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="C">
+      <description>Unpolarized capacitor</description>
+      <footprints>
+        <fp>C_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Unpolarized capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="C_Polarized">
+      <description>Polarized capacitor</description>
+      <footprints>
+        <fp>CP_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C_Polarized</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Polarized capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="D">
+      <description>Diode</description>
+      <footprints>
+        <fp>TO-???*</fp>
+        <fp>*_Diode_*</fp>
+        <fp>*SingleDiode*</fp>
+        <fp>D_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Diode</field>
+        <field name="Sim.Device">D</field>
+        <field name="Sim.Pins">1=K 2=A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="LED">
+      <description>Light emitting diode</description>
+      <footprints>
+        <fp>LED*</fp>
+        <fp>LED_SMD:*</fp>
+        <fp>LED_THT:*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">LED</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Light emitting diode</field>
+        <field name="Sim.Pins">1=K 2=A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="R">
+      <description>Resistor</description>
+      <footprints>
+        <fp>R_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Resistor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Isolator" part="H11L1">
+      <description>Schmitt Trigger Output Optocoupler, High Speed, DIP-6, 1.6mA turn on threshold</description>
+      <docs>https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF</docs>
+      <footprints>
+        <fp>DIP*W7.62mm*</fp>
+        <fp>DIP*W10.16mm*</fp>
+        <fp>SMDIP*W9.53mm*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">H11L1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF</field>
+        <field name="Description">Schmitt Trigger Output Optocoupler, High Speed, DIP-6, 1.6mA turn on threshold</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+        <pin num="3" name="" type="no_connect"/>
+        <pin num="4" name="" type="output"/>
+        <pin num="5" name="" type="power_in"/>
+        <pin num="6" name="" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="SpeakJetDuet" part="DIN5_MIDI">
+      <description>5-pin DIN connector (5-pin DIN-5 stereo)</description>
+      <docs>http://www.mouser.com/ds/2/18/40_c091_abd_e-75918.pdf</docs>
+      <footprints>
+        <fp>DIN*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">DIN-5_180degree</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">http://www.mouser.com/ds/2/18/40_c091_abd_e-75918.pdf</field>
+        <field name="Description">5-pin DIN connector (5-pin DIN-5 stereo)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+        <pin num="3" name="" type="passive"/>
+        <pin num="4" name="" type="passive"/>
+        <pin num="5" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="SpeakJetDuet" part="NMJ4HFD2">
+      <description>Audio Jack, 2 Poles (Mono / TS), Switched Pole (Normalling)</description>
+      <footprints>
+        <fp>Jack*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">AudioJack2_Switch</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Audio Jack, 2 Poles (Mono / TS), Switched Pole (Normalling)</field>
+      </fields>
+      <pins>
+        <pin num="S" name="" type="passive"/>
+        <pin num="SN" name="" type="passive"/>
+        <pin num="T" name="" type="passive"/>
+        <pin num="TN" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="SpeakJetDuet" part="Pot_Log_10k">
+      <description>Potentiometer</description>
+      <footprints>
+        <fp>Potentiometer*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">RV</field>
+        <field name="Value">R_Potentiometer</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Potentiometer</field>
+        <field name="Sim.Device">R</field>
+        <field name="Sim.Type">POT</field>
+        <field name="Sim.Pins">1=r0 2=wiper 3=r1</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+        <pin num="3" name="3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="SpeakJetDuet" part="SpeakJet">
+      <description>Magnevation SpeakJet DIP-18; pinout from User Manual Rev 1.1</description>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">SpeakJet</field>
+        <field name="Footprint">Package_DIP:DIP-18_W7.62mm_Socket</field>
+        <field name="Datasheet"/>
+        <field name="Description">Magnevation SpeakJet DIP-18; pinout from User Manual Rev 1.1</field>
+      </fields>
+      <pins>
+        <pin num="1" name="RC1_/_E7" type="input"/>
+        <pin num="2" name="RC0_/_E6" type="input"/>
+        <pin num="3" name="E5" type="input"/>
+        <pin num="4" name="E4" type="input"/>
+        <pin num="5" name="GND" type="power_in"/>
+        <pin num="6" name="E3" type="input"/>
+        <pin num="7" name="E2" type="input"/>
+        <pin num="8" name="E1" type="input"/>
+        <pin num="9" name="E0" type="input"/>
+        <pin num="10" name="RCX_/_serial" type="input"/>
+        <pin num="11" name="~{RESET}" type="input"/>
+        <pin num="12" name="M1" type="input"/>
+        <pin num="13" name="M0" type="input"/>
+        <pin num="14" name="VDD" type="power_in"/>
+        <pin num="15" name="D2_/_BHF" type="output"/>
+        <pin num="16" name="D1_/_speaking" type="output"/>
+        <pin num="17" name="D0_/_ready" type="output"/>
+        <pin num="18" name="VOut_/_PWM" type="output"/>
+      </pins>
+    </libpart>
+    <libpart lib="Switch" part="SW_Push">
+      <description>Push button switch, generic, two pins</description>
+      <fields>
+        <field name="Reference">SW</field>
+        <field name="Value">SW_Push</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Push button switch, generic, two pins</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Transistor_BJT" part="2N3904">
+      <description>0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92</description>
+      <docs>https://www.onsemi.com/pub/Collateral/2N3903-D.PDF</docs>
+      <footprints>
+        <fp>TO?92*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">2N3904</field>
+        <field name="Footprint">Package_TO_SOT_THT:TO-92_Inline</field>
+        <field name="Datasheet">https://www.onsemi.com/pub/Collateral/2N3903-D.PDF</field>
+        <field name="Description">0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92</field>
+        <field name="Sim.Device">NPN</field>
+        <field name="Sim.Pins">1=E 2=B 3=C</field>
+      </fields>
+      <pins>
+        <pin num="1" name="E" type="passive"/>
+        <pin num="2" name="B" type="input"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Amplifier_Operational">
+      <uri>${KICAD10_SYMBOL_DIR}/Amplifier_Operational.kicad_sym</uri>
+    </library>
+    <library logical="Connector">
+      <uri>${KICAD10_SYMBOL_DIR}/Connector.kicad_sym</uri>
+    </library>
+    <library logical="Connector_Generic">
+      <uri>${KICAD10_SYMBOL_DIR}/Connector_Generic.kicad_sym</uri>
+    </library>
+    <library logical="Device">
+      <uri>${KICAD10_SYMBOL_DIR}/Device.kicad_sym</uri>
+    </library>
+    <library logical="Isolator">
+      <uri>${KICAD10_SYMBOL_DIR}/Isolator.kicad_sym</uri>
+    </library>
+    <library logical="SpeakJetDuet">
+      <uri>${KIPRJMOD}/SpeakJetDuet.kicad_sym</uri>
+    </library>
+    <library logical="Switch">
+      <uri>${KICAD10_SYMBOL_DIR}/Switch.kicad_sym</uri>
+    </library>
+    <library logical="Transistor_BJT">
+      <uri>${KICAD10_SYMBOL_DIR}/Transistor_BJT.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="+3V3" class="Power,Default">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="C2" pin="1" pintype="passive"/>
+      <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="C5" pin="1" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
+      <node ref="J1" pin="17" pinfunction="Pin_17_17" pintype="passive"/>
+      <node ref="R15" pin="1" pintype="passive"/>
+      <node ref="R18" pin="1" pintype="passive"/>
+      <node ref="R19" pin="1" pintype="passive"/>
+      <node ref="R3" pin="1" pintype="passive"/>
+      <node ref="R4" pin="1" pintype="passive"/>
+      <node ref="R5" pin="1" pintype="passive"/>
+      <node ref="TP1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="14" pinfunction="VDD_14" pintype="power_in"/>
+      <node ref="U2" pin="14" pinfunction="VDD_14" pintype="power_in"/>
+      <node ref="U3" pin="8" pinfunction="V+_8" pintype="power_in"/>
+    </net>
+    <net code="2" name="+5V" class="Power,Default">
+      <node ref="C4" pin="1" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+      <node ref="J1" pin="4" pinfunction="Pin_4_4" pintype="passive"/>
+      <node ref="TP7" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U4" pin="6" pintype="power_in"/>
+    </net>
+    <net code="3" name="AUDIO_A_OUT" class="Default">
+      <node ref="J3" pin="T" pintype="passive"/>
+      <node ref="R12" pin="2" pintype="passive"/>
+    </net>
+    <net code="4" name="AUDIO_B_OUT" class="Default">
+      <node ref="J4" pin="T" pintype="passive"/>
+      <node ref="R13" pin="2" pintype="passive"/>
+    </net>
+    <net code="5" name="A_AUDIO_AC" class="Default">
+      <node ref="C10" pin="2" pintype="passive"/>
+      <node ref="RV1" pin="3" pinfunction="3_3" pintype="passive"/>
+    </net>
+    <net code="6" name="A_FILTER_A" class="Default">
+      <node ref="C6" pin="1" pintype="passive"/>
+      <node ref="R8" pin="2" pintype="passive"/>
+      <node ref="R9" pin="1" pintype="passive"/>
+    </net>
+    <net code="7" name="A_FILTER_B" class="Default">
+      <node ref="C7" pin="1" pintype="passive"/>
+      <node ref="R9" pin="2" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="+_3" pintype="input"/>
+    </net>
+    <net code="8" name="A_FILTER_OUT" class="Default">
+      <node ref="C10" pin="1" pintype="passive"/>
+      <node ref="C6" pin="2" pintype="passive"/>
+      <node ref="TP3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="1" pintype="output"/>
+      <node ref="U3" pin="2" pinfunction="-_2" pintype="input"/>
+    </net>
+    <net code="9" name="A_VOLUME_WIPER" class="Default">
+      <node ref="R12" pin="1" pintype="passive"/>
+      <node ref="RV1" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="10" name="B_AUDIO_AC" class="Default">
+      <node ref="C11" pin="2" pintype="passive"/>
+      <node ref="RV2" pin="3" pinfunction="3_3" pintype="passive"/>
+    </net>
+    <net code="11" name="B_FILTER_A" class="Default">
+      <node ref="C8" pin="1" pintype="passive"/>
+      <node ref="R10" pin="2" pintype="passive"/>
+      <node ref="R11" pin="1" pintype="passive"/>
+    </net>
+    <net code="12" name="B_FILTER_B" class="Default">
+      <node ref="C9" pin="1" pintype="passive"/>
+      <node ref="R11" pin="2" pintype="passive"/>
+      <node ref="U3" pin="5" pinfunction="+_5" pintype="input"/>
+    </net>
+    <net code="13" name="B_FILTER_OUT" class="Default">
+      <node ref="C11" pin="1" pintype="passive"/>
+      <node ref="C8" pin="2" pintype="passive"/>
+      <node ref="TP4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="6" pinfunction="-_6" pintype="input"/>
+      <node ref="U3" pin="7" pintype="output"/>
+    </net>
+    <net code="14" name="B_VOLUME_WIPER" class="Default">
+      <node ref="R13" pin="1" pintype="passive"/>
+      <node ref="RV2" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="15" name="GND" class="Power,Default">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C2" pin="2" pintype="passive"/>
+      <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="C4" pin="2" pintype="passive"/>
+      <node ref="C5" pin="2" pintype="passive"/>
+      <node ref="C7" pin="2" pintype="passive"/>
+      <node ref="C9" pin="2" pintype="passive"/>
+      <node ref="D2" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="D3" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="J1" pin="14" pinfunction="Pin_14_14" pintype="passive"/>
+      <node ref="J1" pin="20" pinfunction="Pin_20_20" pintype="passive"/>
+      <node ref="J1" pin="25" pinfunction="Pin_25_25" pintype="passive"/>
+      <node ref="J1" pin="30" pinfunction="Pin_30_30" pintype="passive"/>
+      <node ref="J1" pin="34" pinfunction="Pin_34_34" pintype="passive"/>
+      <node ref="J1" pin="39" pinfunction="Pin_39_39" pintype="passive"/>
+      <node ref="J1" pin="6" pinfunction="Pin_6_6" pintype="passive"/>
+      <node ref="J1" pin="9" pinfunction="Pin_9_9" pintype="passive"/>
+      <node ref="J3" pin="S" pintype="passive"/>
+      <node ref="J4" pin="S" pintype="passive"/>
+      <node ref="Q1" pin="1" pinfunction="E_1" pintype="passive"/>
+      <node ref="R7" pin="2" pintype="passive"/>
+      <node ref="RV1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="RV2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="SW1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="RC1_/_E7_1" pintype="input"/>
+      <node ref="U1" pin="13" pinfunction="M0_13" pintype="input"/>
+      <node ref="U1" pin="2" pinfunction="RC0_/_E6_2" pintype="input"/>
+      <node ref="U1" pin="3" pinfunction="E5_3" pintype="input"/>
+      <node ref="U1" pin="4" pinfunction="E4_4" pintype="input"/>
+      <node ref="U1" pin="5" pinfunction="GND_5" pintype="power_in"/>
+      <node ref="U1" pin="6" pinfunction="E3_6" pintype="input"/>
+      <node ref="U1" pin="7" pinfunction="E2_7" pintype="input"/>
+      <node ref="U1" pin="8" pinfunction="E1_8" pintype="input"/>
+      <node ref="U1" pin="9" pinfunction="E0_9" pintype="input"/>
+      <node ref="U2" pin="1" pinfunction="RC1_/_E7_1" pintype="input"/>
+      <node ref="U2" pin="13" pinfunction="M0_13" pintype="input"/>
+      <node ref="U2" pin="2" pinfunction="RC0_/_E6_2" pintype="input"/>
+      <node ref="U2" pin="3" pinfunction="E5_3" pintype="input"/>
+      <node ref="U2" pin="4" pinfunction="E4_4" pintype="input"/>
+      <node ref="U2" pin="5" pinfunction="GND_5" pintype="power_in"/>
+      <node ref="U2" pin="6" pinfunction="E3_6" pintype="input"/>
+      <node ref="U2" pin="7" pinfunction="E2_7" pintype="input"/>
+      <node ref="U2" pin="8" pinfunction="E1_8" pintype="input"/>
+      <node ref="U2" pin="9" pinfunction="E0_9" pintype="input"/>
+      <node ref="U3" pin="4" pinfunction="V-_4" pintype="power_in"/>
+      <node ref="U4" pin="5" pintype="power_in"/>
+    </net>
+    <net code="16" name="LED_A_ANODE" class="Default">
+      <node ref="D2" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R16" pin="2" pintype="passive"/>
+    </net>
+    <net code="17" name="LED_B_ANODE" class="Default">
+      <node ref="D3" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R17" pin="2" pintype="passive"/>
+    </net>
+    <net code="18" name="MIDI_LED_A" class="Default">
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="R14" pin="2" pintype="passive"/>
+      <node ref="U4" pin="1" pintype="passive"/>
+    </net>
+    <net code="19" name="MIDI_LED_K" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="J2" pin="5" pintype="passive"/>
+      <node ref="U4" pin="2" pintype="passive"/>
+    </net>
+    <net code="20" name="MIDI_PIN4" class="Default">
+      <node ref="J2" pin="4" pintype="passive"/>
+      <node ref="R14" pin="1" pintype="passive"/>
+    </net>
+    <net code="21" name="MIDI_RX" class="Default">
+      <node ref="J1" pin="29" pinfunction="Pin_29_29" pintype="passive"/>
+      <node ref="R15" pin="2" pintype="passive"/>
+      <node ref="TP5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U4" pin="4" pintype="output"/>
+    </net>
+    <net code="22" name="PI_LED_A" class="Default">
+      <node ref="J1" pin="15" pinfunction="Pin_15_15" pintype="passive"/>
+      <node ref="R16" pin="1" pintype="passive"/>
+    </net>
+    <net code="23" name="PI_LED_B" class="Default">
+      <node ref="J1" pin="16" pinfunction="Pin_16_16" pintype="passive"/>
+      <node ref="R17" pin="1" pintype="passive"/>
+    </net>
+    <net code="24" name="PI_RESET" class="Default">
+      <node ref="J1" pin="40" pinfunction="Pin_40_40" pintype="passive"/>
+      <node ref="R6" pin="1" pintype="passive"/>
+    </net>
+    <net code="25" name="PI_SJ_A_TX" class="Default">
+      <node ref="J1" pin="8" pinfunction="Pin_8_8" pintype="passive"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+    </net>
+    <net code="26" name="PI_SJ_B_TX" class="Default">
+      <node ref="J1" pin="32" pinfunction="Pin_32_32" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+    </net>
+    <net code="27" name="RESET_BASE" class="Default">
+      <node ref="Q1" pin="2" pinfunction="B_2" pintype="input"/>
+      <node ref="R6" pin="2" pintype="passive"/>
+      <node ref="R7" pin="1" pintype="passive"/>
+    </net>
+    <net code="28" name="SJ_A_BUSY" class="Default">
+      <node ref="J1" pin="36" pinfunction="Pin_36_36" pintype="passive"/>
+      <node ref="U1" pin="15" pinfunction="D2_/_BHF_15" pintype="output"/>
+    </net>
+    <net code="29" name="SJ_A_M1" class="Default">
+      <node ref="R3" pin="2" pintype="passive"/>
+      <node ref="U1" pin="12" pinfunction="M1_12" pintype="input"/>
+    </net>
+    <net code="30" name="SJ_A_PWM" class="Default">
+      <node ref="R8" pin="1" pintype="passive"/>
+      <node ref="U1" pin="18" pinfunction="VOut_/_PWM_18" pintype="output"/>
+    </net>
+    <net code="31" name="SJ_A_RX" class="Default">
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="R18" pin="2" pintype="passive"/>
+      <node ref="TP8" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="10" pinfunction="RCX_/_serial_10" pintype="input"/>
+    </net>
+    <net code="32" name="SJ_B_BUSY" class="Default">
+      <node ref="J1" pin="38" pinfunction="Pin_38_38" pintype="passive"/>
+      <node ref="U2" pin="15" pinfunction="D2_/_BHF_15" pintype="output"/>
+    </net>
+    <net code="33" name="SJ_B_M1" class="Default">
+      <node ref="R4" pin="2" pintype="passive"/>
+      <node ref="U2" pin="12" pinfunction="M1_12" pintype="input"/>
+    </net>
+    <net code="34" name="SJ_B_PWM" class="Default">
+      <node ref="R10" pin="1" pintype="passive"/>
+      <node ref="U2" pin="18" pinfunction="VOut_/_PWM_18" pintype="output"/>
+    </net>
+    <net code="35" name="SJ_B_RX" class="Default">
+      <node ref="R19" pin="2" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="TP9" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2" pin="10" pinfunction="RCX_/_serial_10" pintype="input"/>
+    </net>
+    <net code="36" name="SJ_RESET_N" class="Default">
+      <node ref="J1" pin="37" pinfunction="Pin_37_37" pintype="passive"/>
+      <node ref="Q1" pin="3" pinfunction="C_3" pintype="passive"/>
+      <node ref="R5" pin="2" pintype="passive"/>
+      <node ref="SW1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="TP6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="11" pinfunction="~{RESET}_11" pintype="input"/>
+      <node ref="U2" pin="11" pinfunction="~{RESET}_11" pintype="input"/>
+    </net>
+    <net code="37" name="unconnected-(J1-Pin_3-Pad3)" class="Default">
+      <node ref="J1" pin="3" pinfunction="Pin_3_3" pintype="passive+no_connect"/>
+    </net>
+    <net code="38" name="unconnected-(J1-Pin_5-Pad5)" class="Default">
+      <node ref="J1" pin="5" pinfunction="Pin_5_5" pintype="passive+no_connect"/>
+    </net>
+    <net code="39" name="unconnected-(J1-Pin_7-Pad7)" class="Default">
+      <node ref="J1" pin="7" pinfunction="Pin_7_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="40" name="unconnected-(J1-Pin_10-Pad10)" class="Default">
+      <node ref="J1" pin="10" pinfunction="Pin_10_10" pintype="passive+no_connect"/>
+    </net>
+    <net code="41" name="unconnected-(J1-Pin_11-Pad11)" class="Default">
+      <node ref="J1" pin="11" pinfunction="Pin_11_11" pintype="passive+no_connect"/>
+    </net>
+    <net code="42" name="unconnected-(J1-Pin_12-Pad12)" class="Default">
+      <node ref="J1" pin="12" pinfunction="Pin_12_12" pintype="passive+no_connect"/>
+    </net>
+    <net code="43" name="unconnected-(J1-Pin_13-Pad13)" class="Default">
+      <node ref="J1" pin="13" pinfunction="Pin_13_13" pintype="passive+no_connect"/>
+    </net>
+    <net code="44" name="unconnected-(J1-Pin_18-Pad18)" class="Default">
+      <node ref="J1" pin="18" pinfunction="Pin_18_18" pintype="passive+no_connect"/>
+    </net>
+    <net code="45" name="unconnected-(J1-Pin_19-Pad19)" class="Default">
+      <node ref="J1" pin="19" pinfunction="Pin_19_19" pintype="passive+no_connect"/>
+    </net>
+    <net code="46" name="unconnected-(J1-Pin_21-Pad21)" class="Default">
+      <node ref="J1" pin="21" pinfunction="Pin_21_21" pintype="passive+no_connect"/>
+    </net>
+    <net code="47" name="unconnected-(J1-Pin_22-Pad22)" class="Default">
+      <node ref="J1" pin="22" pinfunction="Pin_22_22" pintype="passive+no_connect"/>
+    </net>
+    <net code="48" name="unconnected-(J1-Pin_23-Pad23)" class="Default">
+      <node ref="J1" pin="23" pinfunction="Pin_23_23" pintype="passive+no_connect"/>
+    </net>
+    <net code="49" name="unconnected-(J1-Pin_24-Pad24)" class="Default">
+      <node ref="J1" pin="24" pinfunction="Pin_24_24" pintype="passive+no_connect"/>
+    </net>
+    <net code="50" name="unconnected-(J1-Pin_26-Pad26)" class="Default">
+      <node ref="J1" pin="26" pinfunction="Pin_26_26" pintype="passive+no_connect"/>
+    </net>
+    <net code="51" name="unconnected-(J1-Pin_27-Pad27)" class="Default">
+      <node ref="J1" pin="27" pinfunction="Pin_27_27" pintype="passive+no_connect"/>
+    </net>
+    <net code="52" name="unconnected-(J1-Pin_28-Pad28)" class="Default">
+      <node ref="J1" pin="28" pinfunction="Pin_28_28" pintype="passive+no_connect"/>
+    </net>
+    <net code="53" name="unconnected-(J1-Pin_31-Pad31)" class="Default">
+      <node ref="J1" pin="31" pinfunction="Pin_31_31" pintype="passive+no_connect"/>
+    </net>
+    <net code="54" name="unconnected-(J1-Pin_33-Pad33)" class="Default">
+      <node ref="J1" pin="33" pinfunction="Pin_33_33" pintype="passive+no_connect"/>
+    </net>
+    <net code="55" name="unconnected-(J1-Pin_35-Pad35)" class="Default">
+      <node ref="J1" pin="35" pinfunction="Pin_35_35" pintype="passive+no_connect"/>
+    </net>
+    <net code="56" name="unconnected-(J2-Pad1)" class="Default">
+      <node ref="J2" pin="1" pintype="passive+no_connect"/>
+    </net>
+    <net code="57" name="unconnected-(J2-Pad2)" class="Default">
+      <node ref="J2" pin="2" pintype="passive+no_connect"/>
+    </net>
+    <net code="58" name="unconnected-(J2-Pad3)" class="Default">
+      <node ref="J2" pin="3" pintype="passive+no_connect"/>
+    </net>
+    <net code="59" name="unconnected-(J3-PadSN)" class="Default">
+      <node ref="J3" pin="SN" pintype="passive+no_connect"/>
+    </net>
+    <net code="60" name="unconnected-(J3-PadTN)" class="Default">
+      <node ref="J3" pin="TN" pintype="passive+no_connect"/>
+    </net>
+    <net code="61" name="unconnected-(J4-PadSN)" class="Default">
+      <node ref="J4" pin="SN" pintype="passive+no_connect"/>
+    </net>
+    <net code="62" name="unconnected-(J4-PadTN)" class="Default">
+      <node ref="J4" pin="TN" pintype="passive+no_connect"/>
+    </net>
+    <net code="63" name="unconnected-(U1-D0_{slash}_ready-Pad17)" class="Default">
+      <node ref="U1" pin="17" pinfunction="D0_/_ready_17" pintype="output+no_connect"/>
+    </net>
+    <net code="64" name="unconnected-(U1-D1_{slash}_speaking-Pad16)" class="Default">
+      <node ref="U1" pin="16" pinfunction="D1_/_speaking_16" pintype="output+no_connect"/>
+    </net>
+    <net code="65" name="unconnected-(U2-D0_{slash}_ready-Pad17)" class="Default">
+      <node ref="U2" pin="17" pinfunction="D0_/_ready_17" pintype="output+no_connect"/>
+    </net>
+    <net code="66" name="unconnected-(U2-D1_{slash}_speaking-Pad16)" class="Default">
+      <node ref="U2" pin="16" pinfunction="D1_/_speaking_16" pintype="output+no_connect"/>
+    </net>
+    <net code="67" name="unconnected-(U4-Pad3)" class="Default">
+      <node ref="U4" pin="3" pintype="no_connect"/>
+    </net>
+  </nets>
+</export>

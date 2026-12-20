@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "file": "previews/SpeakJet_Duet_Assembly.pdf",
+  "sha256": "cb47951ecd5e2aae2834d86ce864c0d72b640c8773c8270853f915d6f56d4643",
+  "pages": 1,
+  "pdf_page_size_mm": [
+    90.05001,
+    83.6
+  ],
+  "measured_board_outline_mm": [
+    89.99996,
+    69.99993
+  ],
+  "nominal_board_outline_mm": [
+    90,
+    70
+  ],
+  "mounting_hole_centres_mm": [
+    [
+      4.0005,
+      17.9998
+    ],
+    [
+      4.0005,
+      41.0005
+    ],
+    [
+      86.0007,
+      25.0003
+    ],
+    [
+      86.0007,
+      41.0005
+    ]
+  ],
+  "visual_review": "No clipping; jack and potentiometer projections preserved; component references and orientation marks visible. PDF unchanged.",
+  "print_use": "Print Actual size / 100 percent with Fit disabled. Verify 90 mm board width or 82 mm H3-H4 mounting-hole centre spacing before using as a position template. This assembly drawing is not a fabrication drill file."
+}

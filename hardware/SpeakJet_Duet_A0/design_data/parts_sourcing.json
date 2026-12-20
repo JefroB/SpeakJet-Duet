@@ -1,0 +1,240 @@
+{
+  "checked_date": "2026-12-03",
+  "currency": "USD",
+  "scope": "Supporting connectors/controls/passives/discretes and ribbon. Excludes owned SpeakJets/Pi, opamp/opto and IC sockets, PCB, testpoints, mounting hardware, shipping/tax/tariffs. Merge with electrical BOM.",
+  "pricing_basis": "Observed quantity-one pricing multiplied by required quantity; prices/stock change, not a purchase quote.",
+  "subtotal_usd": 19.12,
+  "parts": [
+    {
+      "function": "GPIO cable",
+      "manufacturer_part_number": "1988",
+      "mouser_part_number": "485-1988",
+      "quantity": 1,
+      "unit_usd": 2.95,
+      "line_usd": 2.95,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Adafruit/1988?qs=GURawfaeGuA61sDlPzRlbQ%3D%3D",
+      "footprint": "",
+      "note": "Adafruit finished female-female 40-way ribbon, approximately150mm; external assembly"
+    },
+    {
+      "function": "GPIO header",
+      "manufacturer_part_number": "61204021621",
+      "mouser_part_number": "710-61204021621",
+      "quantity": 1,
+      "unit_usd": 1.21,
+      "line_usd": 1.21,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Wurth-Elektronik/61204021621?qs=PhR8RmCirEaUSXS3CoqGQQ%3D%3D",
+      "footprint": "SpeakJetDuet:IDC40_Wurth_61204021621_Vertical",
+      "note": ""
+    },
+    {
+      "function": "MIDI DIN input",
+      "manufacturer_part_number": "KCDX-5S-N",
+      "mouser_part_number": "806-KCDX-5S-N",
+      "quantity": 1,
+      "unit_usd": 1.61,
+      "line_usd": 1.61,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Kycon/KCDX-5S-N?qs=uMQTibCNu0QKDGeRAj6hLg%3D%3D",
+      "footprint": "SpeakJetDuet:DIN5_Kycon_KCDX-5S-N_Horizontal",
+      "note": ""
+    },
+    {
+      "function": "Mono audio outputs",
+      "manufacturer_part_number": "NMJ4HFD2",
+      "mouser_part_number": "550-10201",
+      "quantity": 2,
+      "unit_usd": 1.45,
+      "line_usd": 2.9,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Neutrik/NMJ4HFD2?qs=eq47NuTtZvktECFTcsfPAA%3D%3D",
+      "footprint": "SpeakJetDuet:Jack_6.35mm_Neutrik_NMJ4HFD2_Horizontal",
+      "note": "Mounting nut included; normal contacts left unconnected"
+    },
+    {
+      "function": "10k audio level pots",
+      "manufacturer_part_number": "PTV09A-2020S-A103",
+      "mouser_part_number": "652-PTV09A2020SA103",
+      "quantity": 2,
+      "unit_usd": 1.13,
+      "line_usd": 2.26,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Bourns/PTV09A-2020S-A103?qs=Zq5ylnUbLm4RSSyyMKQsbg%3D%3D",
+      "footprint": "SpeakJetDuet:Potentiometer_Bourns_PTV09A-2020S-A103_Horizontal",
+      "note": "20mm shaft,18tooth6mm; no separate knobs; bushingless"
+    },
+    {
+      "function": "Panic/reset switch",
+      "manufacturer_part_number": "PTS645SL50-2 LFS",
+      "mouser_part_number": "611-PTS645SL502",
+      "quantity": 1,
+      "unit_usd": 0.28,
+      "line_usd": 0.28,
+      "source_url": "https://www.mouser.com/en/ProductDetail/CK/PTS645SL50-2-LFS?qs=rqnA19JZHeTZYaJU%252B5olWA%3D%3D",
+      "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+      "note": ""
+    },
+    {
+      "function": "330R resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-330R",
+      "mouser_part_number": "603-MFR-25FBF52-330R",
+      "quantity": 2,
+      "unit_usd": 0.11,
+      "line_usd": 0.22,
+      "source_url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-330R?qs=oAGoVhmvjhwdjPByEjp44A%3D%3D",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "10K resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-10K",
+      "mouser_part_number": "603-MFR-25FBF52-10K",
+      "quantity": 5,
+      "unit_usd": 0.1,
+      "line_usd": 0.5,
+      "source_url": "https://www.mouser.com/en/c/passive-components/resistors/film-resistors/metal-film-resistors-through-hole/?resistance=10+kOhms&voltage+rating=250+V",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "4K7 resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-4K7",
+      "mouser_part_number": "603-MFR-25FBF52-4K7",
+      "quantity": 1,
+      "unit_usd": 0.12,
+      "line_usd": 0.12,
+      "source_url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-4K7?qs=oAGoVhmvjhyEuU2iU0uA4w%3D%3D",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "100K resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-100K",
+      "mouser_part_number": "603-MFR-25FBF52-100K",
+      "quantity": 1,
+      "unit_usd": 0.1,
+      "line_usd": 0.1,
+      "source_url": "https://www.mouser.com/en/c/passive-components/?length=6.3+mm&resistance=100+kOhms",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "3K3 resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-3K3",
+      "mouser_part_number": "603-MFR-25FBF52-3K3",
+      "quantity": 4,
+      "unit_usd": 0.1,
+      "line_usd": 0.4,
+      "source_url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-3K3?qs=oAGoVhmvjhyFP90zxNOWaQ%3D%3D",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "220R resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-220R",
+      "mouser_part_number": "603-MFR-25FBF52-220R",
+      "quantity": 3,
+      "unit_usd": 0.1,
+      "line_usd": 0.3,
+      "source_url": "https://www.mouser.com/en/c/passive-components/resistors/through-hole-resistors/?qualification=AEC-Q200&resistance=220+Ohms&temperature+coefficient=100+PPM+%2F+C",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "2K2 resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-2K2",
+      "mouser_part_number": "603-MFR-25FBF52-2K2",
+      "quantity": 1,
+      "unit_usd": 0.1,
+      "line_usd": 0.1,
+      "source_url": "https://www.mouser.com/en/c/passive-components/resistors/through-hole-resistors/?qualification=AEC-Q200&resistance=2.2+kOhms&temperature+coefficient=100+PPM+%2F+C",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "1K resistor,1%,1/4W",
+      "manufacturer_part_number": "MFR-25FBF52-1K",
+      "mouser_part_number": "603-MFR-25FBF52-1K",
+      "quantity": 2,
+      "unit_usd": 0.1,
+      "line_usd": 0.2,
+      "source_url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1K?qs=oAGoVhmvjhwCAC47ReWjsQ%3D%3D",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "note": "Body6.3\u00d72.4mm; nominal0.55mm axial leads"
+    },
+    {
+      "function": "10nF filter capacitors",
+      "manufacturer_part_number": "R82EC2100DQ50J",
+      "mouser_part_number": "80-R82EC2100DQ50J",
+      "quantity": 2,
+      "unit_usd": 0.31,
+      "line_usd": 0.62,
+      "source_url": "https://www.mouser.com/en/ProductDetail/KEMET/R82EC2100DQ50J?qs=06HLYMEcjuXuGuNSuZqayw%3D%3D",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "note": "100V5% polyester;7.2\u00d72.5mm;5mm pitch"
+    },
+    {
+      "function": "22nF filter capacitors",
+      "manufacturer_part_number": "R82EC2220DQ50J",
+      "mouser_part_number": "80-R82EC2220DQ50J",
+      "quantity": 2,
+      "unit_usd": 0.33,
+      "line_usd": 0.66,
+      "source_url": "https://www.mouser.com/en/ProductDetail/KEMET/R82EC2220DQ50J?qs=06HLYMEcjuWpRvG82iV1eg%3D%3D",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm",
+      "note": "100V5% polyester;7.2\u00d72.5mm;5mm pitch"
+    },
+    {
+      "function": "100nF decoupling",
+      "manufacturer_part_number": "C315C104K5R5TA7301",
+      "mouser_part_number": "80-C315C104K5R5TATU",
+      "quantity": 4,
+      "unit_usd": 0.6,
+      "line_usd": 2.4,
+      "source_url": "https://www.mouser.com/en/ProductDetail/KEMET/C315C104K5R5TA7301?qs=iPDhk94WBkU0%2FVvDIVREVA%3D%3D",
+      "footprint": "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "note": "50V10%X7R;choosecut tape not paid reeling;bulk versioncurrentlyoutofstock"
+    },
+    {
+      "function": "10uF bulk and output coupling",
+      "manufacturer_part_number": "EEU-FR1H100",
+      "mouser_part_number": "667-EEU-FR1H100",
+      "quantity": 3,
+      "unit_usd": 0.4,
+      "line_usd": 1.2,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/EEU-FR1H100?qs=tfZGHB2PWd1NAbdNSgjToQ%3D%3D",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "note": "50V20%;\u00d85\u00d711mm;2mmpitch;polarized"
+    },
+    {
+      "function": "Reset transistor",
+      "manufacturer_part_number": "2N3904BU",
+      "mouser_part_number": "512-2N3904BU",
+      "quantity": 1,
+      "unit_usd": 0.29,
+      "line_usd": 0.29,
+      "source_url": "https://www.mouser.com/en/ProductDetail/onsemi/2N3904BU?qs=or4AE2qAS%252Bd0Jdpn%2F8ktKg%3D%3D",
+      "footprint": "Package_TO_SOT_THT:TO-92_Inline",
+      "note": "1=E,2=B,3=C"
+    },
+    {
+      "function": "MIDI reverse protection diode",
+      "manufacturer_part_number": "1N4148-TAP",
+      "mouser_part_number": "78-1N4148-TAP",
+      "quantity": 1,
+      "unit_usd": 0.26,
+      "line_usd": 0.26,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N4148-TAP?qs=j6bfm3UnQnzzWicd%2FOfTEw%3D%3D",
+      "footprint": "SpeakJetDuet:D_DO35_P7.62_K_Right",
+      "note": "Cathode at footprint pad1"
+    },
+    {
+      "function": "Voice activity indicators",
+      "manufacturer_part_number": "WP710A10LID",
+      "mouser_part_number": "604-WP710A10LID",
+      "quantity": 2,
+      "unit_usd": 0.27,
+      "line_usd": 0.54,
+      "source_url": "https://www.mouser.com/en/ProductDetail/Kingbright/WP710A10LID?qs=jBF9H7RTBaSn1LemoiEgcA%3D%3D",
+      "footprint": "LED_THT:LED_D3.0mm",
+      "note": "Low-current red3mm LED;2.54mmpitch;pad1cathode"
+    }
+  ]
+}

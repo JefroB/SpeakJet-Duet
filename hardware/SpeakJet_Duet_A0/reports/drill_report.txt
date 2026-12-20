@@ -1,0 +1,31 @@
+Drill report for SpeakJet_Duet.kicad_pcb
+Created on 2026-12-03T07:35:15
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  B.Cu                      back
+
+
+Drill file 'SpeakJet_Duet-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.400mm  0.0157"  (5 holes))
+    T2  0.700mm  0.0276"  (9 holes))
+    T3  0.750mm  0.0295"  (8 holes))
+    T4  0.800mm  0.0315"  (107 holes))
+    T5  0.900mm  0.0354"  (4 holes))
+    T6  1.000mm  0.0394"  (6 holes))
+    T7  1.100mm  0.0433"  (44 holes))
+    T8  1.400mm  0.0551"  (15 holes))
+    T9  2.300mm  0.0906"  (4 holes))
+
+    Total plated holes count 202
+
+
+Drill file 'SpeakJet_Duet-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  3.200mm  0.1260"  (4 holes))
+
+    Total unplated holes count 4

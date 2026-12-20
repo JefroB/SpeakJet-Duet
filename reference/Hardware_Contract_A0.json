@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "design_reference_not_installable_configuration",
+  "board": "SpeakJet Duet A0",
+  "board_sha256": "8d0bc821a78eb4dbc7b2cf80566b7206c8a0396d0882ce5023f4e2a37db9bbce",
+  "source": "frozen A0 circuit_spec.json and Pi500_Bringup.md",
+  "pins": [
+    {
+      "physical_pin": 8,
+      "bcm": 14,
+      "net": "PI_SJ_A_TX",
+      "direction": "Pi output",
+      "baud": 9600
+    },
+    {
+      "physical_pin": 32,
+      "bcm": 12,
+      "net": "PI_SJ_B_TX",
+      "direction": "Pi output",
+      "baud": 9600
+    },
+    {
+      "physical_pin": 29,
+      "bcm": 5,
+      "net": "MIDI_RX",
+      "direction": "Pi input",
+      "baud": 31250
+    },
+    {
+      "physical_pin": 36,
+      "bcm": 16,
+      "net": "SJ_A_BUSY",
+      "direction": "Pi input",
+      "role": "buffer_half_full",
+      "active_level": 1,
+      "input_bias": "disabled"
+    },
+    {
+      "physical_pin": 38,
+      "bcm": 20,
+      "net": "SJ_B_BUSY",
+      "direction": "Pi input",
+      "role": "buffer_half_full",
+      "active_level": 1,
+      "input_bias": "disabled"
+    },
+    {
+      "physical_pin": 40,
+      "bcm": 21,
+      "net": "PI_RESET",
+      "direction": "Pi output",
+      "safe_initial_value": 0,
+      "role": "shared_reset_request",
+      "active_level": 1
+    },
+    {
+      "physical_pin": 15,
+      "bcm": 22,
+      "net": "PI_LED_A",
+      "direction": "Pi output",
+      "safe_initial_value": 0
+    },
+    {
+      "physical_pin": 16,
+      "bcm": 23,
+      "net": "PI_LED_B",
+      "direction": "Pi output",
+      "safe_initial_value": 0
+    },
+    {
+      "physical_pin": 37,
+      "bcm": 26,
+      "net": "SJ_RESET_N",
+      "direction": "Pi input only",
+      "input_bias": "disabled",
+      "restriction": "Never configure as an output;physicalbutton/Q1 can ground thisnet",
+      "role": "shared_reset_monitor",
+      "active_level": 0
+    }
+  ],
+  "serial_format": {
+    "data_bits": 8,
+    "parity": "none",
+    "stop_bits": 1,
+    "rtscts": false,
+    "xonxoff": false,
+    "dsrdtr": false
+  },
+  "profiles": {
+    "pi500": {
+      "voice_a_uart": 0,
+      "voice_b_uart": 4,
+      "din_rx_uart": 2,
+      "config_lines": [
+        "dtoverlay=uart0-pi5",
+        "dtoverlay=uart2-pi5",
+        "dtoverlay=uart4-pi5"
+      ],
+      "gpio_controller_family": "RP1"
+    },
+    "pi400": {
+      "voice_a_uart": 0,
+      "voice_b_uart": 5,
+      "din_rx_uart": 3,
+      "config_lines": [
+        "enable_uart=1",
+        "dtoverlay=disable-bt",
+        "dtoverlay=uart3",
+        "dtoverlay=uart5"
+      ],
+      "gpio_controller_family": "Broadcom BCM2711",
+      "onboard_bluetooth": "disabled in baseline profile",
+      "service_review": "disable hciuart where present; remove selected UART consoles/gettys"
+    }
+  },
+  "discovery": "Resolve actual UART paths and GPIO chip/line offsets on target; controller numbers are not tty suffix guarantees.",
+  "feedback": {
+    "chip_serial_readback": false,
+    "speaking_pin_connected": false,
+    "ready_pin_connected": false,
+    "half_full_gpio": true,
+    "shared_reset_monitor": true,
+    "audio_capture": false,
+    "pot_position_readback": false
+  },
+  "app_reset_policy": "Cancel both voice generations; preserve current runtime lyric cursors; clear held and sustained notes; remain disarmed until keys and pedal released and user rearms.",
+  "validation": "Pin mapping checked against design and official platform documentation; no physical Pi400 or Pi500 performance test in this handoff."
+}

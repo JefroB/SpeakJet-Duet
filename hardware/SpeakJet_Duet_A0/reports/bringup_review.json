@@ -1,0 +1,23 @@
+{
+  "scope": "Read-only routed PCB versus reviewed circuit specification and schematic UUID paths",
+  "status": "PASS",
+  "physical_component_refs": 54,
+  "specified_electrical_pins_checked": 189,
+  "board_only_mounting_holes": 4,
+  "errors": [],
+  "critical_observations": [
+    "U1/U2 use 3.3 V at pin 14 and GND at pin 5",
+    "U3 uses 3.3 V at pin 8 and GND at pin 4",
+    "U4 uses 5 V at pin 6 and GND at pin 5; MIDI_RX pulls up to 3.3 V",
+    "UART0 GPIO14 to U1, UART4 GPIO12 to U2, and UART2 GPIO5 from the optocoupler agree with connector nets",
+    "J2 input and shield mechanical pads have no GND net",
+    "U1/U2/U3 notches face left and U4 notch faces right in the supplied component-side layout"
+  ],
+  "bench_helper_test": "Python pseudo-terminal captured exactly 5c 30 56 5c 41 with no newline; original terminal attributes restored. No Pi or SpeakJet hardware was available.",
+  "limitations": "This comparison does not replace KiCad routing/clearance DRC or physical prototype measurements.",
+  "reviewed_utc": "2026-12-03T14:37:22.697708+00:00",
+  "board_file": "hardware/SpeakJet_Duet.kicad_pcb",
+  "board_sha256": "8d0bc821a78eb4dbc7b2cf80566b7206c8a0396d0882ce5023f4e2a37db9bbce",
+  "circuit_spec_sha256": "8e1d9cafb44f14d881345bacacaa1a2b1abf5e0d6b67206aead3032e0bfa541b",
+  "schematic_netlist_sha256": "41e690cbffa84cd3008d030f22e4cae74969867a2726523c5aec111ad5db19d9"
+}

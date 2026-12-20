@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.hypothesis/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Rendered audio
+*.wav
+*.WAV
+
+# Personal song work (ALL IS WELL), not part of the public repo
+ALL IS WELL*
+All_Is_Well*
+all_is_well*
+*.sjduet.bak
+
+# AI assistant / LLM tooling files
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.codex/
+.codefire/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.continue/
+.aider*
+.gemini/
+.mcp.json
+.github/copilot-instructions.md
+
+# One-time local setup helper
+setup_github.bat

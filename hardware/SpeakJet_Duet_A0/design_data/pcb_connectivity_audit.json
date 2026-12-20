@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "audit_scope": "Independent pcbnew-loaded PCB physical pad/net assignments and footprint/value metadata versus frozen circuit specification; not a geometry DRC or powered test",
+  "board": "/workspace/scratch/d3a35ac39fd9/speakjet_duet/hardware/SpeakJet_Duet.kicad_pcb",
+  "spec_sha256": "8e1d9cafb44f14d881345bacacaa1a2b1abf5e0d6b67206aead3032e0bfa541b",
+  "board_sha256": "8d0bc821a78eb4dbc7b2cf80566b7206c8a0396d0882ce5023f4e2a37db9bbce",
+  "expected_footprints_checked": 54,
+  "physical_pads_checked": 197,
+  "copper_layers": 2,
+  "electrical_errors": [],
+  "metadata_mismatches": [],
+  "mechanical_exceptions": [
+    "Unconnected board-only mechanical footprint H2",
+    "Unconnected board-only mechanical footprint H3",
+    "Unconnected board-only mechanical footprint H4",
+    "Unconnected board-only mechanical footprint H1"
+  ],
+  "native_kicad_DRC": {
+    "report": "reports/DRC_final.json",
+    "report_sha256": "b2fa1ebee0eb9093cce5bdb1b641317025d19ab15bff2be7cfe8626376943b65",
+    "violations": 0,
+    "unconnected_items": 0,
+    "schematic_parity": 0
+  },
+  "geometry_review": {
+    "vias": 5,
+    "zone_holes": [
+      {
+        "layer": "F.Cu",
+        "net": "GND",
+        "points_mm": [
+          [
+            54.01,
+            8.75
+          ],
+          [
+            54.01,
+            11.25
+          ],
+          [
+            56.51,
+            11.25
+          ],
+          [
+            56.51,
+            8.75
+          ]
+        ]
+      },
+      {
+        "layer": "B.Cu",
+        "net": "GND",
+        "points_mm": [
+          [
+            10.25,
+            34.25
+          ],
+          [
+            10.25,
+            36.75
+          ],
+          [
+            12.75,
+            36.75
+          ],
+          [
+            12.75,
+            34.25
+          ]
+        ]
+      }
+    ],
+    "trace_connections_preserved": [
+      {
+        "pad": "J1.39",
+        "layer": "B.Cu",
+        "width_mm": 0.6,
+        "from_mm": [
+          56.7272,
+          10.0
+        ],
+        "to_mm": [
+          55.26,
+          10.0
+        ]
+      },
+      {
+        "pad": "C5.2",
+        "layer": "B.Cu",
+        "width_mm": 0.6,
+        "from_mm": [
+          11.0,
+          35.0
+        ],
+        "to_mm": [
+          11.5,
+          35.5
+        ]
+      }
+    ],
+    "pad_zone_overrides": {
+      "J1.39": -1,
+      "C5.2": -1
+    }
+  },
+  "script_consistency": {
+    "result": "PASS",
+    "note": "build_board.py reads final component/footprint metadata from circuit_spec.json;finish_board.py contains the exact two2.5mmzone holes;polish_board.py modifies text only. No electrical/pad-geometry source discrepancy found."
+  },
+  "physical_prototype_tested": false
+}
