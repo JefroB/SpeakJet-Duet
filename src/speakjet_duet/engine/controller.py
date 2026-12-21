@@ -13,7 +13,8 @@ from speakjet_duet.engine.articulation import EngineAction, VoiceArticulationEng
 from speakjet_duet.hardware.board import HardwareSettings
 from speakjet_duet.hardware.player import HardwarePlayer
 from speakjet_duet.models.capabilities import BackendMode, CapabilityRegistry
-from speakjet_duet.models.project import Project, VoiceId
+from speakjet_duet.models.project import Project, VoiceId, LoopRegion
+from speakjet_duet.lyrics.beat_sounds import compile_sound
 from speakjet_duet.protocol.encoder import encode_finite_syllable
 from speakjet_duet.protocol.simulator import SpeakJetProtocolSimulator
 from speakjet_duet.qt_compat import QtCore, Signal
@@ -58,6 +59,8 @@ class PerformanceEngineController(QtCore.QObject):
         self.hw_player.din_midi_message.connect(self._on_din_midi)
         self.hw_player.hardware_log.connect(self.log)
 
+        self.pattern_loop: Optional[bool] = None
+        self.generation = 0
         self.playhead_tick: int = 0
         self.logs: Deque[str] = deque(maxlen=500)
         self._midi_port = None
@@ -90,8 +93,9 @@ class PerformanceEngineController(QtCore.QObject):
     def sync_project_settings(self) -> None:
         self.engine_a.sync_from_track(self.project.voice_a, self.project.tuning_a4_hz)
         self.engine_b.sync_from_track(self.project.voice_b, self.project.tuning_a4_hz)
-        self.player.update_mix(self.project)
-        self.player.update_timeline(self.project)
+        snapshot = self.transport_project()
+        self.player.update_mix(snapshot)
+        self.player.update_timeline(snapshot)
         self.state_changed.emit()
 
     @property
@@ -138,7 +142,42 @@ class PerformanceEngineController(QtCore.QObject):
         self.log("Voices armed." if armed else "Voices disarmed.")
         self.state_changed.emit()
 
+    def transport_project(self):
+        if self.pattern_loop is None:
+            return self.project
+        snap = self.project.clone_snapshot()
+        snap.pattern_only = True
+        snap.loop = LoopRegion(enabled=self.pattern_loop, start_tick=0, end_tick=snap.total_ticks())
+        for voice in (snap.voice_a, snap.voice_b):
+            voice.timeline_enabled = voice.role == "beatbox"
+        return snap
+
+    def audition_beat(self, vid, expression):
+        vid = VoiceId(vid)
+        try:
+            sound = compile_sound(expression, self.project.beat_speeds[vid], self.project.effect_names)
+        except ValueError as exc:
+            return False, str(exc)
+        engine = self.engine_a if vid == VoiceId.A else self.engine_b
+        if self.is_playing or engine.active_phrase is not None:
+            return False, f"Voice {vid.value} is busy. Stop playback or release the note."
+        self.player.update_mix(self.project)
+        return self.player.audition_beat(vid, sound)
+
+    def play_pattern(self, loop):
+        self.stop()
+        self.pattern_loop = loop
+        started = self._start_playback()
+        if not started:
+            self.pattern_loop = None
+        return started
+
     def play(self) -> bool:
+        if self.pattern_loop is not None:
+            self.stop()
+        return self._start_playback()
+
+    def _start_playback(self) -> bool:
         ok, reason = self.check_project_backend_compatibility()
         if not ok:
             self.log(f"Playback blocked: {reason}")
@@ -152,19 +191,26 @@ class PerformanceEngineController(QtCore.QObject):
             return False
 
         self.sync_project_settings()
-        started = self.player.play_snapshot(self.project, self.playhead_tick)
+        started = self.player.play_snapshot(self.transport_project(), self.playhead_tick if self.pattern_loop is None else 0)
         if started:
             self.log(f"Transport Play from tick {self.playhead_tick} ({self.backend_mode.display_label}).")
         self.state_changed.emit()
         return started
 
     def pause(self) -> None:
-        self.playhead_tick = self.player.pause_or_stop(retain_position=True)
+        self._halt(True)
         self.log(f"Transport Pause at tick {self.playhead_tick} (active audio aborted).")
         self.state_changed.emit()
 
+    def _halt(self, retain_position):
+        self.generation += 1
+        pos = self.player.pause_or_stop(retain_position=retain_position)
+        if self.pattern_loop is None or not retain_position:
+            self.playhead_tick = pos
+        self.pattern_loop = None
+
     def stop(self, retain_position: bool = True) -> None:
-        self.playhead_tick = self.player.pause_or_stop(retain_position=retain_position)
+        self._halt(retain_position)
         self.log(f"Transport Stop (tick {self.playhead_tick}).")
         self.state_changed.emit()
 
@@ -181,11 +227,14 @@ class PerformanceEngineController(QtCore.QObject):
         was_playing = self.is_playing
         self.playhead_tick = tick
         if was_playing:
+            self.pattern_loop = None
             self.player.play_snapshot(self.project, tick)
         self.state_changed.emit()
 
     def reset_both_voices(self) -> None:
         """Escape / Reset both voices: immediate recovery, preserves cursors, disarms."""
+        self.generation += 1
+        self.pattern_loop = None
         self.audio_player.reset_both_voices()
         if self.hw_player.connected:
             self.hw_player.reset_both_voices()
@@ -198,6 +247,8 @@ class PerformanceEngineController(QtCore.QObject):
 
     def live_note_on(self, voice_id: VoiceId, pitch: int, velocity: int = 100, source_id: str = "ui") -> List[EngineAction]:
         """Handle live audition note on (rejected if voice is reserved by running timeline)."""
+        if self.project.track(voice_id).role != "sing":
+            return []
         if self.is_playing and self.project.track(voice_id).timeline_enabled:
             self.log(f"Live audition rejected on Voice {voice_id.value}: voice is reserved by timeline.")
             return []
@@ -213,6 +264,8 @@ class PerformanceEngineController(QtCore.QObject):
 
     def live_note_off(self, voice_id: VoiceId, pitch: int, source_id: str = "ui") -> List[EngineAction]:
         eng = self.engine_a if voice_id == VoiceId.A else self.engine_b
+        if self.project.track(voice_id).role != "sing":
+            return []
         actions = eng.note_off(pitch, source_id=source_id, channel=self.project.track(voice_id).midi_channel)
         self._dispatch_live_actions(voice_id, actions)
         self.state_changed.emit()
@@ -221,6 +274,9 @@ class PerformanceEngineController(QtCore.QObject):
     def audition_syllable_token(self, voice_id: VoiceId, token_index: int, pitch: int = 48) -> None:
         """Audition a single compiled syllable in the Lyrics or Perform view."""
         tr = self.project.track(voice_id)
+        if tr.role != "sing" or self.is_playing:
+            return
+        generation = self.generation
         if 0 <= token_index < len(tr.compiled_syllables):
             tok = tr.compiled_syllables[token_index]
         else:
@@ -250,7 +306,7 @@ class PerformanceEngineController(QtCore.QObject):
         player.send_live_actions([act])
         QtCore.QTimer.singleShot(
             max(180, tok.duration_hint_ms + 120),
-            lambda: player.send_live_actions(
+            lambda: generation == self.generation and player.send_live_actions(
                 [EngineAction("release", voice_id, 999999, token=tok, release_policy=tr.release_policy)]
             ),
         )
@@ -338,6 +394,8 @@ class PerformanceEngineController(QtCore.QObject):
         if channel == self.project.voice_b.midi_channel:
             targets.append(VoiceId.B)
         for vid in targets:
+            if self.project.track(vid).role != "sing":
+                continue
             if kind == "note_on":
                 self.live_note_on(vid, data1, data2, source_id="midi")
             elif kind == "note_off":
@@ -350,7 +408,9 @@ class PerformanceEngineController(QtCore.QObject):
                 self._dispatch_live_actions(vid, eng.pitch_bend(data1))
 
     def _on_transport_finished(self) -> None:
-        self.playhead_tick = self.player.playhead_tick
+        if self.pattern_loop is None:
+            self.playhead_tick = self.player.playhead_tick
+        self.pattern_loop = None
         self.state_changed.emit()
 
     def _on_audio_error(self, msg: str) -> None:

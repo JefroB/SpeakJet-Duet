@@ -11,6 +11,7 @@ from speakjet_duet.engine.controller import PerformanceEngineController
 from speakjet_duet.midi.smf import export_project_midi, inspect_and_import_midi
 from speakjet_duet.models.project import Project, VoiceId, create_starter_project, load_project, save_project_atomic
 from speakjet_duet.qt_compat import QtCore, QtGui, QtWidgets
+from speakjet_duet.ui.beats_view import BeatsView
 from speakjet_duet.ui.lyrics_view import LyricsView
 from speakjet_duet.ui.perform_view import PerformView
 from speakjet_duet.ui.piano_roll import PianoRollView
@@ -35,6 +36,7 @@ QPushButton {
     padding: 4px 10px;
     color: #f1f5f9;
 }
+QPushButton:disabled, QToolButton:disabled, QComboBox:disabled { color: #64748b; }
 QPushButton:hover { background-color: #2b3240; border-color: #475569; }
 QPushButton:checked { background-color: #128c7e; border-color: #2dd4bf; color: #ffffff; }
 QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QPlainTextEdit {
@@ -142,6 +144,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self._build_menus()
         self._build_ui()
+        self._sync_all_views()
         self._setup_shortcuts()
         self._refresh_window_title()
 
@@ -310,6 +313,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setup_view = SetupDiagnosticsView(self.controller, parent=self)
 
         self.tabs.addTab(self.piano_roll_view, "Piano Roll")
+        self.beats_view = BeatsView(self.project, self._push_undo)
+        self.tabs.addTab(self.beats_view, "Beats")
+        self.beats_view.role_changed.connect(self._change_role)
+        self.piano_roll_view.role_changed.connect(self._change_role)
+        self.beats_view.project_mutated.connect(self._on_project_mutated)
+        self.beats_view.play_requested.connect(self.controller.play_pattern)
+        self.beats_view.stop_requested.connect(lambda: self.controller.stop())
+        self.beats_view.audition_requested.connect(self._audition_beat)
         self.tabs.addTab(self.lyrics_view, "Lyrics")
         self.tabs.addTab(self.perform_view, "Perform")
         self.tabs.addTab(self.setup_view, "Setup")
@@ -372,25 +383,46 @@ class MainWindow(QtWidgets.QMainWindow):
     def _push_undo(self, label: str) -> None:
         self.undo_stack.push(label, self.project)
 
+    def _audition_beat(self, chip, sound):
+        _, message = self.controller.audition_beat(VoiceId(chip), sound)
+        self.beats_view.lbl_audition_status.setText(message)
+        self.controller.log(message)
+
+    def _change_role(self, chip, role):
+        vid = VoiceId(chip)
+        if self.project.track(vid).role == role:
+            return
+        self._push_undo(f"Voice {chip} role")
+        self.project.set_role(vid, role)
+        self.controller.set_project(self.project)
+        self.dirty = True
+        self._sync_all_views()
+
+    def _restore(self, restored):
+        role_changed = any(restored.track(v).role != self.project.track(v).role for v in VoiceId)
+        self.project = restored
+        if role_changed:
+            self.controller.set_project(restored)
+        else:
+            self.controller.project = restored
+            self.controller.sync_project_settings()
+        self.dirty = True
+        self._sync_all_views()
+
     def _undo(self) -> None:
         restored = self.undo_stack.undo(self.project)
         if restored is not None:
-            self.project = restored
-            self.controller.project = self.project
-            self.controller.sync_project_settings()
-            self._sync_all_views()
+            self._restore(restored)
 
     def _redo(self) -> None:
         restored = self.undo_stack.redo(self.project)
         if restored is not None:
-            self.project = restored
-            self.controller.project = self.project
-            self.controller.sync_project_settings()
-            self._sync_all_views()
+            self._restore(restored)
 
     def _on_project_mutated(self, _reason: str) -> None:
         self.dirty = True
         self.controller.sync_project_settings()
+        self.beats_view.refresh_timing()
         self.perform_view.refresh_from_project()
         self._refresh_window_title()
 
@@ -402,6 +434,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._refresh_window_title()
 
     def _on_perform_settings_changed(self) -> None:
+        self.beats_view.refresh_timing()
         self.dirty = True
         self.piano_roll_view.refresh_views()
         self._refresh_window_title()
@@ -434,17 +467,22 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _on_preview_note(self, voice_str: str, pitch: int) -> None:
         vid = VoiceId(voice_str)
+        generation = self.controller.generation
         self.controller.live_note_on(vid, pitch, 104, source_id="piano_roll")
-        QtCore.QTimer.singleShot(260, lambda: self.controller.live_note_off(vid, pitch, source_id="piano_roll"))
+        QtCore.QTimer.singleShot(260, lambda: generation == self.controller.generation and
+                                 self.controller.live_note_off(vid, pitch, source_id="piano_roll"))
 
     def _on_loop_toggled(self, checked: bool) -> None:
         self.project.loop.enabled = checked
+        self.controller.sync_project_settings()
         self.piano_roll_view.canvas.update()
         self.dirty = True
         self._refresh_window_title()
 
     def _on_bpm_changed(self, val: float) -> None:
         self.project.tempo_bpm = val
+        self.controller.sync_project_settings()
+        self.beats_view.refresh_timing()
         self.dirty = True
         self._refresh_window_title()
 
@@ -481,6 +519,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def _on_ui_tick(self) -> None:
         tick = self.controller.current_playhead_tick
         self.piano_roll_view.canvas.set_playhead_tick(tick)
+        self.beats_view.set_playhead_tick(tick if self.controller.is_playing else -1)
 
         ppq = max(1, self.project.ppq)
         bpb = max(1, self.project.time_sig_numerator)
@@ -503,6 +542,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_loop.blockSignals(False)
         self.lbl_timesig.setText(f"{self.project.time_sig_numerator}/{self.project.time_sig_denominator}")
         self.piano_roll_view.set_project(self.project)
+        self.beats_view.set_project(self.project)
         self.lyrics_view.refresh_from_project()
         self.perform_view.refresh_from_project()
         self._refresh_window_title()

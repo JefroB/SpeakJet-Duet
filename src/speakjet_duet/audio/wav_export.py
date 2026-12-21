@@ -81,6 +81,7 @@ def export_preview_wav(
     end_t = max(start_tick + 1, end_t)
 
     mixer = DuetSynthMixer(sample_rate=sample_rate, seed=snap.preview_noise_seed)
+    mixer.beats.schedule(snap, start_tick, end_t)
     mixer.voice_a.set_preset(snap.voice_a.preset)
     mixer.voice_b.set_preset(snap.voice_b.preset)
     mixer.level_a = snap.voice_a.preview_level

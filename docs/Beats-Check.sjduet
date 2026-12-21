@@ -1,0 +1,805 @@
+{
+  "schema_version": 2,
+  "patterns": [
+    {
+      "id": "0aa13b641b2e46fa8ef261d46ca902b5",
+      "name": "Duet",
+      "steps": 16,
+      "rows": [
+        {
+          "id": "6aec940c730a404fa92d3893926c010a",
+          "chip": "A",
+          "sound": "B",
+          "muted": false,
+          "hits": [
+            0,
+            6,
+            8,
+            14
+          ]
+        },
+        {
+          "id": "bd2764db6fcd46cab59bd96225aeae13",
+          "chip": "A",
+          "sound": "T S",
+          "muted": false,
+          "hits": [
+            2,
+            10
+          ]
+        },
+        {
+          "id": "4179bb4d8ebd428eb4019eb1d3b6b1e1",
+          "chip": "A",
+          "sound": "K",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "1dc2c6ca786d4bfb9a45b3d01e6d7922",
+          "chip": "A",
+          "sound": "P F",
+          "muted": false,
+          "hits": [
+            4,
+            12
+          ]
+        },
+        {
+          "id": "b7fc4df03bcc4f7281c531c639396d5c",
+          "chip": "A",
+          "sound": "CH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "5baeea7b3f5e472bbfdfbc164ae9647c",
+          "chip": "A",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "6d15b27a1ce54edeac99dea8b3927b78",
+          "chip": "A",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "af2f3a75e651424d9311344b4c6806af",
+          "chip": "A",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "16d99e55369047f8b5be3ab879bc9357",
+          "chip": "A",
+          "sound": "PING",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "a12fee10a70a4efc9c896a3e4eea2a24",
+          "chip": "B",
+          "sound": "B",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "fcfa5831d9024350b3b11c2f2df5f981",
+          "chip": "B",
+          "sound": "T S",
+          "muted": false,
+          "hits": [
+            2,
+            6,
+            10,
+            14
+          ]
+        },
+        {
+          "id": "ead770681d814b7a80aa2e7e9ae49003",
+          "chip": "B",
+          "sound": "K",
+          "muted": false,
+          "hits": [
+            0,
+            8
+          ]
+        },
+        {
+          "id": "de377a3bdda94fa3bded3818f32a0f6b",
+          "chip": "B",
+          "sound": "P F",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "9c9ee3e290e3455082326f6b6c4de9a5",
+          "chip": "B",
+          "sound": "CH",
+          "muted": false,
+          "hits": [
+            4,
+            12
+          ]
+        },
+        {
+          "id": "068475206b5f41478964faf01e659176",
+          "chip": "B",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "e9c47ed1ed4d4e15b22d28b913df6889",
+          "chip": "B",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "c772aaa42a2547b1b63b55669fc37c72",
+          "chip": "B",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "7e3fa900934b4cf3b0267405da99f414",
+          "chip": "B",
+          "sound": "PING",
+          "muted": false,
+          "hits": [
+            15
+          ]
+        }
+      ],
+      "initialized": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "8a9db928366d4a31961509533823421a",
+      "name": "Timing",
+      "steps": 32,
+      "rows": [
+        {
+          "id": "b73dc9fa2bd845089cf607020a278081",
+          "chip": "A",
+          "sound": "B",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "57e9f2c408814404a8697502d59da1f9",
+          "chip": "A",
+          "sound": "T S",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "baecc4a2e40d4faa8e96babf07251092",
+          "chip": "A",
+          "sound": "K",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "964dc5936e1b45aca9798e6b527e2710",
+          "chip": "A",
+          "sound": "P F",
+          "muted": false,
+          "hits": [
+            0
+          ]
+        },
+        {
+          "id": "8d61e60cae244f88a95996b93aff3a0a",
+          "chip": "A",
+          "sound": "CH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "d0255ea0069144b69f41307265082e8e",
+          "chip": "A",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "79746cce7ff34e46b888acbd220f2649",
+          "chip": "A",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "3356aad615e843bc9f41e2faa16c682d",
+          "chip": "A",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": [
+            12
+          ]
+        },
+        {
+          "id": "8639dbf98c454e838724f9009b92623a",
+          "chip": "A",
+          "sound": "PING",
+          "muted": false,
+          "hits": [
+            8
+          ]
+        },
+        {
+          "id": "f7553410986342f194d3f552dc60436e",
+          "chip": "B",
+          "sound": "B",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "b8cd3551aaf4407088b7bd47651cbf08",
+          "chip": "B",
+          "sound": "T S",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "c8e88dd4b8a24956ada610f81e3bbd33",
+          "chip": "B",
+          "sound": "K",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "96f20250dbb249e69c134c7191c8171a",
+          "chip": "B",
+          "sound": "P F",
+          "muted": false,
+          "hits": [
+            16
+          ]
+        },
+        {
+          "id": "6057d42cf74741fc971d2573477cf11f",
+          "chip": "B",
+          "sound": "CH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "16fcc6608f764f51925e72b12a522c0b",
+          "chip": "B",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "fd3246dd5ba649589d6dee97411e2da8",
+          "chip": "B",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "a9ae6b804af5482dbd1143c37ce0db1f",
+          "chip": "B",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": [
+            28
+          ]
+        },
+        {
+          "id": "e796d71930fb41d897ca54a388b8f3f9",
+          "chip": "B",
+          "sound": "PING",
+          "muted": false,
+          "hits": [
+            24
+          ]
+        },
+        {
+          "id": "60413b8f97534a9b8245262217abbdf4",
+          "chip": "A",
+          "sound": "Fast P F",
+          "muted": false,
+          "hits": [
+            4
+          ]
+        },
+        {
+          "id": "451a06f895524baebd9e27e668c96ade",
+          "chip": "B",
+          "sound": "Fast P F",
+          "muted": false,
+          "hits": [
+            20
+          ]
+        }
+      ],
+      "initialized": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "494f26c3046d4a11bf12447299fb6b9e",
+      "name": "Overlap",
+      "steps": 16,
+      "rows": [
+        {
+          "id": "d37488ded1e84994a147a50996b1b421",
+          "chip": "A",
+          "sound": "B",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "51c5c13c8738447d9ab1b78b5905fd6d",
+          "chip": "A",
+          "sound": "T S",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "8f523d573c9e4450843204849d04bf2c",
+          "chip": "A",
+          "sound": "K",
+          "muted": false,
+          "hits": [
+            1
+          ]
+        },
+        {
+          "id": "0f40561132b245db9d8f123d6dc47d95",
+          "chip": "A",
+          "sound": "P F",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "252293631a194580a3f71289f8745c2f",
+          "chip": "A",
+          "sound": "CH",
+          "muted": false,
+          "hits": [
+            0
+          ]
+        },
+        {
+          "id": "70574a8f1a1942d89e806e917443e1d4",
+          "chip": "A",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "07eba33f9f4f42efb084492b79a3d76b",
+          "chip": "A",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "918411da179c448d9489dd1ecc94876c",
+          "chip": "A",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": [
+            15
+          ]
+        },
+        {
+          "id": "402f51e8ea2c42068622b795a2b94eaa",
+          "chip": "A",
+          "sound": "PING",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "bba9ffb980b2432bafb1d976ba76a742",
+          "chip": "B",
+          "sound": "B",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "0b5e3167847442e687c576164e688356",
+          "chip": "B",
+          "sound": "T S",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "7a04e414001b4fa1b39b5021177f8296",
+          "chip": "B",
+          "sound": "K",
+          "muted": false,
+          "hits": [
+            1
+          ]
+        },
+        {
+          "id": "1eefe318add2410490ba3ca2b7def3a3",
+          "chip": "B",
+          "sound": "P F",
+          "muted": false,
+          "hits": [
+            0
+          ]
+        },
+        {
+          "id": "a5400225f25f470189c5b33ca46b4312",
+          "chip": "B",
+          "sound": "CH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "80b2e01a56cb4da089c88128649eb5ea",
+          "chip": "B",
+          "sound": "SH",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "41ec597f32ea4c89867e8f23bec4ac19",
+          "chip": "B",
+          "sound": "B R",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "1989ca1149f14ab785fdb28d2e3156e2",
+          "chip": "B",
+          "sound": "PISTOL",
+          "muted": false,
+          "hits": []
+        },
+        {
+          "id": "85bd2c141ff9480bab37ac5a45b6bad5",
+          "chip": "B",
+          "sound": "PING",
+          "muted": false,
+          "hits": []
+        }
+      ],
+      "initialized": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "active_pattern_id": "0aa13b641b2e46fa8ef261d46ca902b5",
+  "beat_speeds": {
+    "A": 114,
+    "B": 114
+  },
+  "effect_names": {},
+  "name": "Two Voices - Beats Check",
+  "ppq": 960,
+  "tempo_bpm": 120,
+  "time_sig_numerator": 4,
+  "time_sig_denominator": 4,
+  "tuning_a4_hz": 440.0,
+  "loop": {
+    "enabled": true,
+    "start_tick": 0,
+    "end_tick": 7680
+  },
+  "dictionary_version": "sjduet-en-v1.0",
+  "override_dictionary": {},
+  "renderer_version": "sjduet-formant-v1.0",
+  "preview_noise_seed": 20261203,
+  "custom_presets": {},
+  "voice_a": {
+    "voice_id": "A",
+    "midi_channel": 1,
+    "role": "beatbox",
+    "transpose": 0,
+    "pitch_bend_range_semitones": 2.0,
+    "out_of_range_policy": "reject",
+    "articulation_mode": "automatic_legato",
+    "release_policy": "articulated_release",
+    "velocity_curve": "linear",
+    "preset": {
+      "name": "Deep Robot",
+      "timbre_bend": 4,
+      "speed": 108,
+      "level": 0.88,
+      "formant_shift": 0.95,
+      "breathiness": 0.04,
+      "consonant_emphasis": 1.05,
+      "vibrato_depth_cents": 4.0,
+      "vibrato_rate_hz": 4.8
+    },
+    "lyrics_text": "we make mu-sic",
+    "compiled_syllables": [
+      {
+        "token_id": "tok_abbc7d41",
+        "word": "we",
+        "display_text": "we",
+        "source_start": 0,
+        "source_end": 2,
+        "onset": [
+          "WW"
+        ],
+        "nucleus": [
+          "IY"
+        ],
+        "ending": [],
+        "stress": 1,
+        "duration_hint_ms": 130,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      },
+      {
+        "token_id": "tok_140a2f85",
+        "word": "make",
+        "display_text": "make",
+        "source_start": 3,
+        "source_end": 7,
+        "onset": [
+          "MM"
+        ],
+        "nucleus": [
+          "EYIY"
+        ],
+        "ending": [
+          "KE"
+        ],
+        "stress": 1,
+        "duration_hint_ms": 195,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      },
+      {
+        "token_id": "tok_d857d24d",
+        "word": "mu-sic",
+        "display_text": "mu",
+        "source_start": 8,
+        "source_end": 14,
+        "onset": [
+          "MM"
+        ],
+        "nucleus": [
+          "IYUW"
+        ],
+        "ending": [],
+        "stress": 1,
+        "duration_hint_ms": 130,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      },
+      {
+        "token_id": "tok_2c54fa4d",
+        "word": "mu-sic",
+        "display_text": "sic",
+        "source_start": 8,
+        "source_end": 14,
+        "onset": [
+          "ZZ"
+        ],
+        "nucleus": [
+          "IH"
+        ],
+        "ending": [
+          "EK"
+        ],
+        "stress": 0,
+        "duration_hint_ms": 195,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      }
+    ],
+    "script_revision": 1,
+    "timeline_start_token_index": 0,
+    "lyric_loop": false,
+    "muted": false,
+    "solo": false,
+    "timeline_enabled": true,
+    "preview_level": 0.85,
+    "preview_pan": -0.25,
+    "notes": [
+      {
+        "note_id": "a1",
+        "voice": "A",
+        "pitch": 48,
+        "start_tick": 0,
+        "duration_tick": 1200,
+        "velocity": 104,
+        "order_index": 0,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "a2",
+        "voice": "A",
+        "pitch": 52,
+        "start_tick": 960,
+        "duration_tick": 960,
+        "velocity": 100,
+        "order_index": 1,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "a3",
+        "voice": "A",
+        "pitch": 50,
+        "start_tick": 1920,
+        "duration_tick": 960,
+        "velocity": 108,
+        "order_index": 2,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "a4",
+        "voice": "A",
+        "pitch": 55,
+        "start_tick": 2880,
+        "duration_tick": 960,
+        "velocity": 112,
+        "order_index": 3,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "a5",
+        "voice": "A",
+        "pitch": 52,
+        "start_tick": 3840,
+        "duration_tick": 1920,
+        "velocity": 100,
+        "order_index": 4,
+        "force_new_syllable": false
+      }
+    ],
+    "controllers": []
+  },
+  "voice_b": {
+    "voice_id": "B",
+    "midi_channel": 2,
+    "role": "beatbox",
+    "transpose": 0,
+    "pitch_bend_range_semitones": 2.0,
+    "out_of_range_policy": "reject",
+    "articulation_mode": "automatic_legato",
+    "release_policy": "articulated_release",
+    "velocity_curve": "linear",
+    "preset": {
+      "name": "Bright Robot",
+      "timbre_bend": 7,
+      "speed": 114,
+      "level": 0.85,
+      "formant_shift": 1.06,
+      "breathiness": 0.05,
+      "consonant_emphasis": 1.15,
+      "vibrato_depth_cents": 5.0,
+      "vibrato_rate_hz": 5.4
+    },
+    "lyrics_text": "sing with me",
+    "compiled_syllables": [
+      {
+        "token_id": "tok_5566b944",
+        "word": "sing",
+        "display_text": "sing",
+        "source_start": 0,
+        "source_end": 4,
+        "onset": [
+          "SE"
+        ],
+        "nucleus": [
+          "IH"
+        ],
+        "ending": [
+          "NGE"
+        ],
+        "stress": 1,
+        "duration_hint_ms": 195,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      },
+      {
+        "token_id": "tok_07b07066",
+        "word": "with",
+        "display_text": "with",
+        "source_start": 5,
+        "source_end": 9,
+        "onset": [
+          "WW"
+        ],
+        "nucleus": [
+          "IH"
+        ],
+        "ending": [
+          "TH"
+        ],
+        "stress": 1,
+        "duration_hint_ms": 195,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      },
+      {
+        "token_id": "tok_e376a85a",
+        "word": "me",
+        "display_text": "me",
+        "source_start": 10,
+        "source_end": 12,
+        "onset": [
+          "MM"
+        ],
+        "nucleus": [
+          "IY"
+        ],
+        "ending": [],
+        "stress": 1,
+        "duration_hint_ms": 130,
+        "user_override": false,
+        "unknown_word": false,
+        "phrase_break_after": false
+      }
+    ],
+    "script_revision": 1,
+    "timeline_start_token_index": 0,
+    "lyric_loop": false,
+    "muted": false,
+    "solo": false,
+    "timeline_enabled": true,
+    "preview_level": 0.85,
+    "preview_pan": 0.25,
+    "notes": [
+      {
+        "note_id": "b1",
+        "voice": "B",
+        "pitch": 55,
+        "start_tick": 960,
+        "duration_tick": 960,
+        "velocity": 96,
+        "order_index": 0,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "b2",
+        "voice": "B",
+        "pitch": 57,
+        "start_tick": 2880,
+        "duration_tick": 960,
+        "velocity": 102,
+        "order_index": 1,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "b3",
+        "voice": "B",
+        "pitch": 55,
+        "start_tick": 3840,
+        "duration_tick": 1200,
+        "velocity": 108,
+        "order_index": 2,
+        "force_new_syllable": false
+      },
+      {
+        "note_id": "b4",
+        "voice": "B",
+        "pitch": 58,
+        "start_tick": 4800,
+        "duration_tick": 1440,
+        "velocity": 104,
+        "order_index": 3,
+        "force_new_syllable": false
+      }
+    ],
+    "controllers": []
+  }
+}

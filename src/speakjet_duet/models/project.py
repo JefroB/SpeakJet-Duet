@@ -345,6 +345,12 @@ class VoiceTrack:
     notes: List[NoteEvent] = field(default_factory=list)
     controllers: List[ControllerEvent] = field(default_factory=list)
 
+    role: str = "sing"
+
+    def __post_init__(self):
+        if self.role not in ("sing", "beatbox"):
+            raise ValueError(f"Invalid voice role: {self.role}")
+
     def new_note_id(self) -> str:
         return f"{self.voice_id.value}_{uuid.uuid4().hex[:8]}"
 
@@ -352,6 +358,7 @@ class VoiceTrack:
         return {
             "voice_id": self.voice_id.value,
             "midi_channel": self.midi_channel,
+            "role": self.role,
             "transpose": self.transpose,
             "pitch_bend_range_semitones": self.pitch_bend_range_semitones,
             "out_of_range_policy": self.out_of_range_policy.value,
@@ -381,6 +388,7 @@ class VoiceTrack:
         )
         return cls(
             voice_id=vid,
+            role=data.get("role", "sing"),
             midi_channel=max(1, min(16, int(data.get("midi_channel", 1 if vid == VoiceId.A else 2)))),
             transpose=max(-36, min(36, int(data.get("transpose", 0)))),
             pitch_bend_range_semitones=max(0.0, min(24.0, float(data.get("pitch_bend_range_semitones", 2.0)))),
@@ -402,6 +410,98 @@ class VoiceTrack:
             notes=[NoteEvent.from_dict(n) for n in data.get("notes", [])],
             controllers=[ControllerEvent.from_dict(c) for c in data.get("controllers", [])],
         )
+
+
+@dataclass
+class BeatRow:
+    chip: VoiceId
+    sound: str
+    muted: bool = False
+    hits: set[int] = field(default_factory=set)
+    id: str = field(default_factory=lambda: uuid.uuid4().hex)
+
+    def to_dict(self):
+        return dict(id=self.id, chip=self.chip.value, sound=self.sound, muted=self.muted, hits=sorted(self.hits))
+
+
+@dataclass
+class BeatPattern:
+    name: str = "Pattern 1"
+    steps: int = 16
+    rows: list[BeatRow] = field(default_factory=list)
+    id: str = field(default_factory=lambda: uuid.uuid4().hex)
+    initialized: set[VoiceId] = field(default_factory=set)
+
+    def seed(self, vid):
+        from speakjet_duet.engine.beats import STARTER_BEAT_SOUNDS
+
+        if vid not in self.initialized:
+            for _, sound in STARTER_BEAT_SOUNDS:
+                self.add_row(vid, sound)
+
+    def add_row(self, vid, sound):
+        from speakjet_duet.engine.beats import compile_beat_expression
+
+        compile_beat_expression(sound)
+        row = BeatRow(VoiceId(vid), sound)
+        self.initialized.add(row.chip)
+        self.rows.append(row)
+        return row
+
+    def toggle(self, row, step):
+        if row not in self.rows or not 0 <= step < self.steps:
+            raise ValueError("Invalid beat cell")
+        if step in row.hits:
+            row.hits.remove(step)
+        else:
+            for other in self.rows:
+                if other.chip == row.chip:
+                    other.hits.discard(step)
+            row.hits.add(step)
+
+    def reassign(self, row, vid):
+        vid = VoiceId(vid)
+        conflicts = sorted(step + 1 for other in self.rows if other is not row and other.chip == vid
+                           for step in row.hits & other.hits)
+        if conflicts:
+            raise ValueError(f"Voice {vid.value} already has hits on steps {conflicts}")
+        row.chip = vid
+        self.initialized.add(vid)
+
+    def remove_row(self, row):
+        self.rows.remove(row)
+
+    def resize(self, steps):
+        if steps not in (16, 32):
+            raise ValueError("Patterns must be 16 or 32 steps")
+        self.steps = steps
+        for row in self.rows:
+            row.hits.intersection_update(range(steps))
+
+    def to_dict(self):
+        return dict(id=self.id, name=self.name, steps=self.steps, rows=[r.to_dict() for r in self.rows],
+                    initialized=sorted(v.value for v in self.initialized))
+
+    @classmethod
+    def from_dict(cls, data):
+        pat = cls(id=data["id"], name=data["name"])
+        pat.resize(data["steps"])
+        pat.initialized = {VoiceId(v) for v in data.get("initialized", [])}
+        used, ids = set(), set()
+        for raw in data["rows"]:
+            row = pat.add_row(raw["chip"], raw["sound"])
+            row.id = raw["id"]
+            if not row.id or row.id in ids:
+                raise ValueError("Invalid beat row ID")
+            ids.add(row.id)
+            row.muted = bool(raw["muted"])
+            for step in raw["hits"]:
+                key = (row.chip, step)
+                if type(step) is not int or not 0 <= step < pat.steps or key in used:
+                    raise ValueError("Invalid or conflicting beat hit")
+                used.add(key)
+                row.hits.add(step)
+        return pat
 
 
 @dataclass
@@ -464,6 +564,50 @@ class Project:
         )
     )
 
+    patterns: list[BeatPattern] = field(default_factory=lambda: [BeatPattern()])
+    active_pattern_id: str = ""
+    beat_speeds: dict[VoiceId, int] = field(default_factory=lambda: {v: 114 for v in VoiceId})
+    effect_names: dict[int, str] = field(default_factory=dict)
+    pattern_only: bool = field(default=False, repr=False)  # transient playback snapshot only
+
+    def __post_init__(self):
+        ids = {p.id for p in self.patterns}
+        if not ids or "" in ids or len(ids) != len(self.patterns):
+            raise ValueError("Missing or duplicate beat pattern")
+        if not self.active_pattern_id:
+            self.active_pattern_id = self.patterns[0].id
+        if self.active_pattern_id not in ids:
+            raise ValueError("Unknown active beat pattern")
+        if any(not 0 <= speed <= 127 for speed in self.beat_speeds.values()):
+            raise ValueError("Invalid beat speed")
+        if any(not 200 <= code <= 254 for code in self.effect_names):
+            raise ValueError("Invalid effect code")
+
+    @property
+    def active_pattern(self) -> BeatPattern:
+        return next(p for p in self.patterns if p.id == self.active_pattern_id)
+
+    def set_role(self, vid, role):
+        if role not in ("sing", "beatbox"):
+            raise ValueError("Unknown voice role")
+        self.track(vid).role = role
+        if role == "beatbox":
+            for pattern in self.patterns:
+                pattern.seed(VoiceId(vid))
+
+    def new_pattern(self, duplicate=False):
+        pat = copy.deepcopy(self.active_pattern) if duplicate else BeatPattern()
+        pat.name = f"Pattern {len(self.patterns) + 1}"
+        pat.id = uuid.uuid4().hex
+        for row in pat.rows:
+            row.id = uuid.uuid4().hex
+        for vid in VoiceId:
+            if self.track(vid).role == "beatbox":
+                pat.seed(vid)
+        self.patterns.append(pat)
+        self.active_pattern_id = pat.id
+        return pat
+
     def track(self, voice_id: VoiceId | str) -> VoiceTrack:
         vid = VoiceId(voice_id) if isinstance(voice_id, str) else voice_id
         return self.voice_a if vid == VoiceId.A else self.voice_b
@@ -483,6 +627,8 @@ class Project:
         return max(0, int(round(seconds / self.seconds_per_tick)))
 
     def total_ticks(self) -> int:
+        if self.pattern_only:
+            return self.active_pattern.steps * self.ppq // 4
         max_end = self.ticks_per_bar * 4
         for tr in (self.voice_a, self.voice_b):
             for n in tr.notes:
@@ -509,7 +655,11 @@ class Project:
 
     def to_dict(self) -> dict:
         return {
-            "schema_version": self.schema_version,
+            "schema_version": PROJECT_SCHEMA_VERSION,
+            "patterns": [p.to_dict() for p in self.patterns],
+            "active_pattern_id": self.active_pattern_id,
+            "beat_speeds": {v.value: self.beat_speeds[v] for v in VoiceId},
+            "effect_names": {str(k): v for k, v in self.effect_names.items()},
             "name": self.name,
             "ppq": self.ppq,
             "tempo_bpm": self.tempo_bpm,
@@ -539,6 +689,8 @@ class Project:
                 "Please update SpeakJet Duet before editing this file."
             )
 
+        if version >= 2 and not data.get("active_pattern_id"):
+            raise ValueError("Missing active beat pattern")
         ppq = int(data.get("ppq", 960))
         if not (24 <= ppq <= 15360):
             raise ValueError(f"PPQ out of valid range (24..15360): {ppq}")
@@ -551,7 +703,11 @@ class Project:
             raise ValueError(f"Unsupported time signature {num}/{den}")
 
         return cls(
-            schema_version=version,
+            schema_version=PROJECT_SCHEMA_VERSION,
+            patterns=[BeatPattern.from_dict(p) for p in data["patterns"]] if version >= 2 else [BeatPattern()],
+            active_pattern_id=data.get("active_pattern_id", ""),
+            beat_speeds={v: int(data.get("beat_speeds", {}).get(v.value, 114)) for v in VoiceId},
+            effect_names={int(k): str(v) for k, v in data.get("effect_names", {}).items()},
             name=str(data.get("name", "Untitled Duet")),
             ppq=ppq,
             tempo_bpm=tempo,

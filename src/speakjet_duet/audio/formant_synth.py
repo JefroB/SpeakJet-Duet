@@ -16,6 +16,8 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
+from speakjet_duet.audio.beat_preview import BeatPreview
+
 from speakjet_duet import RENDERER_VERSION
 from speakjet_duet.lyrics.allophones import ALLOPHONES_BY_NAME, AllophoneSpec
 from speakjet_duet.models.project import ReleasePolicy, SyllableToken, VoiceId, VoicePreset
@@ -618,6 +620,7 @@ class DuetSynthMixer:
     def __init__(self, sample_rate: int = 48000, seed: int = 20261203) -> None:
         self.sample_rate = sample_rate
         self.renderer_version = RENDERER_VERSION
+        self.beats = BeatPreview(sample_rate)
         self.voice_a = FormantVoiceRenderer(VoiceId.A, sample_rate=sample_rate, seed=seed)
         self.voice_b = FormantVoiceRenderer(VoiceId.B, sample_rate=sample_rate, seed=seed)
         self.level_a: float = 0.85
@@ -633,7 +636,9 @@ class DuetSynthMixer:
     def voice(self, vid: VoiceId) -> FormantVoiceRenderer:
         return self.voice_a if vid == VoiceId.A else self.voice_b
 
-    def reset_both(self) -> None:
+    def reset_both(self, preserve_beats=False) -> None:
+        if not preserve_beats:
+            self.beats.clear()
         self.voice_a.reset_immediate()
         self.voice_b.reset_immediate()
         self.peak_a = 0.0
@@ -644,6 +649,7 @@ class DuetSynthMixer:
         """Return (stereo_f32 [N, 2], mono_a_f32 [N], mono_b_f32 [N])."""
         a = self.voice_a.render_block(num_frames)
         b = self.voice_b.render_block(num_frames)
+        self.beats.mix(a, b)
         if self.muted_a:
             a = np.zeros_like(a)
         if self.muted_b:

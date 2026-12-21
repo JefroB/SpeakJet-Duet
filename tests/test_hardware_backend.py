@@ -175,6 +175,35 @@ def _all_bytes(port: FakePort) -> bytes:
     return b"".join(d for _, d in port.writes)
 
 
+def test_beats_audition_busy_and_stop(board, monkeypatch):
+    from speakjet_duet.lyrics.beat_sounds import compile_sound
+    player, ports, pin = board
+    p = create_starter_project()
+    for vid in VoiceId:
+        p.set_role(vid, "beatbox")
+    for row in p.active_pattern.rows:
+        if row.sound == "K":
+            row.hits.update((0, 1, 2))
+    player.update_mix(p)
+    hit = compile_sound("Fast P F")
+    for vid in VoiceId:
+        assert player.audition_beat(vid, hit)[0]
+        assert not player.audition_beat(vid, hit)[0]
+    time.sleep(.18)
+    for port in ports.values():
+        assert len(port.writes) == 1 and port.writes[0][1].endswith(bytes([7, 198, 186]))
+    monkeypatch.setattr(player._gpio, "busy", lambda vid: vid == VoiceId.A)
+    p.loop.end_tick = 480
+    assert player.play_snapshot(p, 0)
+    time.sleep(.65)
+    assert len(ports["/dev/A"].writes) == 1
+    assert len(ports["/dev/B"].writes) >= 5
+    player.pause_or_stop()
+    count = len(ports["/dev/B"].writes)
+    time.sleep(.2)
+    assert len(ports["/dev/B"].writes) == count
+
+
 def test_player_sings_song_on_the_beat_and_lights_leds(board):
     player, ports, pin = board
     proj = create_starter_project()
@@ -269,3 +298,191 @@ def test_note_stress_and_slow_consonants_reach_the_chip():
     first.consonant_speed = "fast"
     fast = next(w for w in plan_hardware_performance(proj, 0).writes if w.voice == VoiceId.A)
     assert bytes((7, ww)) in fast.payload
+
+
+def test_hardware_live_edit_keeps_late_hit_and_original_loop(qapp):
+    from speakjet_duet.hardware.player import HardwarePlayer
+    from speakjet_duet.models.project import LoopRegion
+    clock = [0.]
+    player = HardwarePlayer(clock=lambda: clock[0])
+    player._ports = {v: FakePort(v.value) for v in VoiceId}
+    p = create_starter_project()
+    p.tempo_bpm = 120
+    p.set_role(VoiceId.B, "beatbox")
+    p.voice_a.muted = True
+    p.loop = LoopRegion(True, 0, 960)
+    p.active_pattern.rows[3].hits.add(0)
+    p.active_pattern.rows[2].hits.add(1)
+    assert player.play_snapshot(p, 0)
+    assert [w.at_s for w in player._writes] == pytest.approx([0, .159])
+    clock[0] = .141
+    player._idx = 1
+    player._chip_free_at[VoiceId.B] = .169
+    p.active_pattern.rows[0].hits.add(3)
+    player.update_timeline(p)
+    assert [player._t0 + w.at_s for w in player._writes] == pytest.approx([.159, .365])
+    clock[0] = .495
+    player._idx = len(player._writes)
+    player.update_timeline(p)
+    assert player._t0 + player._end_s == pytest.approx(.5)
+    player.disconnect_board()
+
+
+@pytest.mark.parametrize("audition", [False, True])
+def test_stop_keeps_only_in_flight_effect_busy(qapp, audition):
+    from speakjet_duet.hardware.player import HardwarePlayer
+    from speakjet_duet.lyrics.beat_sounds import compile_sound
+
+    now = [0.]
+    player = HardwarePlayer(clock=lambda: now[0])
+    vid = VoiceId.B
+    port = FakePort("B")
+    player._ports = {vid: port}
+    song = create_starter_project()
+    song.set_role(vid, "beatbox")
+    song.active_pattern.add_row(vid, "A7 WOW").hits.add(0)
+    player.update_mix(song)
+    if audition:
+        assert player.audition_beat(vid, compile_sound("A7 WOW"))[0]
+    else:
+        assert player.play_snapshot(song, 0)
+    player._wake.wait = lambda _: setattr(player, "_running", False)
+    player._running = True
+    player._run()
+    now[0] = .05
+    player.pause_or_stop()
+    assert port.writes[-1][1] == CLEAR_BUFFER_COMMAND
+    now[0] = .40  # A7 lasts 600 ms, even though the queued WOW was cleared.
+    assert not player.audition_beat(vid, compile_sound("K"))[0]
+    now[0] = .62
+    assert player.audition_beat(vid, compile_sound("K"))[0]
+
+
+@pytest.mark.parametrize("busy_until", [.15, 2.0])
+def test_busy_singer_never_holds_up_beat_port(qapp, monkeypatch, busy_until):
+    from types import SimpleNamespace
+    from speakjet_duet.hardware import player as driver
+
+    song = create_starter_project()
+    song.tempo_bpm = 120
+    song.set_role(VoiceId.B, "beatbox")
+    next(r for r in song.active_pattern.rows if r.sound == "K").hits.update([0, 1, 2])
+    now = [0.]
+    sent = {v: [] for v in VoiceId}
+    player = driver.HardwarePlayer(clock=lambda: now[0])
+    player._ports = {v: SimpleNamespace(write=lambda data, v=v: sent[v].append((now[0], data)))
+                     for v in VoiceId}
+    player._gpio = SimpleNamespace(busy=lambda v: v == VoiceId.A and now[0] < busy_until,
+                                   set_led=lambda *_: None)
+    player._chip_free_at[VoiceId.A] = .9
+    assert player.play_snapshot(song, 0)
+
+    def advance(seconds):
+        now[0] += seconds + 1e-9
+        if now[0] >= .31:
+            player._running = False
+
+    monkeypatch.setattr(driver, "time", SimpleNamespace(sleep=advance))
+    player._wake.wait = advance
+    player._running = True
+    player._run()
+    assert [t for t, _ in sent[VoiceId.B]] == pytest.approx([0., .115, .240], abs=1e-6)
+    if busy_until < .31:
+        assert len(sent[VoiceId.A]) == 1
+        assert busy_until <= sent[VoiceId.A][0][0] <= busy_until + .021
+    else:
+        assert not sent[VoiceId.A]
+        player.pause_or_stop()
+        now[0] = 3.
+        player._running = True
+        player._run()
+        assert [data for _, data in sent[VoiceId.A]] == [CLEAR_BUFFER_COMMAND]
+
+
+def test_stalled_phrase_survives_loop_seam_until_fifo_frees(qapp):
+    from types import SimpleNamespace
+    from speakjet_duet.hardware.player import HardwarePlayer
+    from speakjet_duet.hardware.planner import HardwarePlan, HardwareWrite
+
+    now = [0.]
+    sent = []
+    player = HardwarePlayer(clock=lambda: now[0])
+    player._ports = {VoiceId.A: SimpleNamespace(write=lambda data: sent.append((now[0], data)))}
+    player._gpio = SimpleNamespace(busy=lambda _: now[0] < .55, set_led=lambda *_: None)
+    song = create_starter_project()
+    song.loop.enabled = True
+    song.loop.start_tick = 0
+    song.loop.end_tick = 960
+    player._project = song
+    player._loop_plan = HardwarePlan([], .5)
+    player._start_plan_locked(HardwarePlan([
+        HardwareWrite(.49, VoiceId.A, b"phrase", .1, "near seam")
+    ], .5), 0, 0.)
+    player._playing = True
+
+    def advance(seconds):
+        now[0] += seconds + 1e-9
+        if now[0] >= .65:
+            player._running = False
+
+    player._wake.wait = advance
+    player._running = True
+    player._run()
+    assert sent == [(pytest.approx(.55, abs=.021), b"phrase")]
+    assert player._pending_phrases == {}
+
+
+def test_stalled_phrase_timeout_starts_at_dispatch(qapp):
+    from types import SimpleNamespace
+    from speakjet_duet.hardware.player import HardwarePlayer, PHRASE_TIMEOUT_S
+    from speakjet_duet.hardware.planner import HardwarePlan, HardwareWrite
+
+    now = [2.]
+    player = HardwarePlayer(clock=lambda: now[0])
+    player._gpio = SimpleNamespace(busy=lambda _: True)
+    player._start_plan_locked(HardwarePlan([
+        HardwareWrite(.49, VoiceId.A, b"phrase", .1, "late dispatch")
+    ], .5), 0, 1.)
+    player._dispatch_locked(1., now[0])
+    assert player._pending_phrases[VoiceId.A][1] == pytest.approx(now[0] + PHRASE_TIMEOUT_S)
+    now[0] += PHRASE_TIMEOUT_S + .001
+    player._dispatch_locked(1., now[0])
+    assert player._pending_phrases == {}
+
+
+@pytest.mark.parametrize("lead_s", [0.010, 0.025])
+def test_overlap_fixture_four_hardware_passes_preserve_chip_time(qapp, lead_s):
+    """Drive the actual dispatch loop with a virtual clock, including serial send-ahead."""
+    from pathlib import Path
+    from speakjet_duet.hardware.player import HardwarePlayer
+    from speakjet_duet.models.project import load_project
+
+    song = load_project(Path(__file__).resolve().parents[1] / "docs" / "Beats-Check.sjduet")
+    song.active_pattern_id = next(p.id for p in song.patterns if p.name == "Overlap")
+    song.loop.end_tick = song.active_pattern.steps * song.ppq // 4
+    clock = [0.]
+    def read_clock():
+        clock[0] += 1e-9  # real clocks advance even on a zero-duration poll
+        if clock[0] > 8.01:
+            raise AssertionError("hardware worker failed to stop")
+        return clock[0]
+
+    player = HardwarePlayer(clock=read_clock)
+    player.timing = HardwareTiming(lead_s=lead_s)
+    ports = {v: FakePort(v.value) for v in VoiceId}
+    player._ports = ports
+    assert player.play_snapshot(song, 0)
+
+    def advance(seconds):
+        clock[0] += seconds + 1e-8
+        if clock[0] >= 8.0:
+            player._running = False
+
+    player._wake.wait = advance
+    player._running = True
+    player._run()
+    # First pass CH, K, Pistol. The 250 ms Pistol on step 16 leaves precisely
+    # 125 ms on the next pass, skipping CH but allowing K right on step 2.
+    assert [data[4:] for _, data in ports[VoiceId.A].writes] == [bytes([182])] + [bytes([194]), bytes([253])] * 4
+    assert [data[4:] for _, data in ports[VoiceId.B].writes] == [bytes([198, 186]), bytes([194])] * 4
+    player.disconnect_board()

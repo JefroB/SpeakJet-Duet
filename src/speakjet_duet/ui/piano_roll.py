@@ -169,6 +169,8 @@ class _TopRulerOverviewBar(QtWidgets.QWidget):
     def _paint_row_pills(self, p: QtGui.QPainter, vid: VoiceId, y: int, assignments: Dict[str, DerivedNoteAssignment]) -> None:
         accent = QtGui.QColor("#128c7e") if vid == VoiceId.A else QtGui.QColor("#b87424")
         border = QtGui.QColor("#2dd4bf") if vid == VoiceId.A else QtGui.QColor("#fbbf24")
+        if self.canvas.project.track(vid).role == "beatbox":
+            accent, border = QtGui.QColor("#343c49"), QtGui.QColor("#586476")
         groups: Dict[int, List[DerivedNoteAssignment]] = {}
         for a in assignments.values():
             if a.phrase_group_id > 0:
@@ -204,6 +206,9 @@ class _BottomLyricsVelocityBar(QtWidgets.QWidget):
         return KEY_WIDTH + self.canvas._tick_to_x_offset(tick) - self.scroll_x
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.canvas.locked:
+            self._drag_note_id = None
+            return
         pos = event.position().toPoint()
         if pos.y() >= SYLLABLE_LANE_HEIGHT and pos.x() >= KEY_WIDTH:
             tr = self.canvas.project.track(self.canvas.active_voice)
@@ -215,6 +220,9 @@ class _BottomLyricsVelocityBar(QtWidgets.QWidget):
                     return
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.canvas.locked:
+            self._drag_note_id = None
+            return
         if not self._drag_note_id:
             return
         tr = self.canvas.project.track(self.canvas.active_voice)
@@ -224,6 +232,9 @@ class _BottomLyricsVelocityBar(QtWidgets.QWidget):
                 break
 
     def mouseReleaseEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.canvas.locked:
+            self._drag_note_id = None
+            return
         if self._drag_note_id:
             self._drag_note_id = None
             self.velocity_edited.emit()
@@ -366,6 +377,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
 
     def set_project(self, project: Project) -> None:
         self.project = project
+        self._drag_mode = None
+        self._drag_active = False
         self.selected_ids.clear()
         self._recompute_size()
         self.refresh_assignments()
@@ -433,11 +446,19 @@ class PianoRollCanvas(QtWidgets.QWidget):
 
     # --- Editing operations ---
 
+    @property
+    def locked(self) -> bool:
+        return self.project.track(self.active_voice).role == "beatbox"
+
     def selected_notes(self) -> List[NoteEvent]:
+        if self.locked:
+            return []
         tr = self.project.track(self.active_voice)
         return [n for n in tr.notes if n.note_id in self.selected_ids]
 
     def delete_selected(self) -> None:
+        if self.locked:
+            return
         if not self.selected_ids:
             return
         self._begin_undoable("Delete notes")
@@ -476,6 +497,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
             self._clipboard = [copy.deepcopy(n) for n in sel]
 
     def paste_clipboard(self) -> None:
+        if self.locked:
+            return
         if not self._clipboard:
             return
         self._begin_undoable("Paste notes")
@@ -507,6 +530,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.project_mutated.emit("Transpose")
 
     def quantize_selected(self, grid_ticks: int, include_end: bool = False) -> None:
+        if self.locked:
+            return
         if grid_ticks <= 0:
             return
         tr = self.project.track(self.active_voice)
@@ -568,6 +593,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
             self.tool_changed.emit(tool)
 
     def select_all(self) -> None:
+        if self.locked:
+            return
         tr = self.project.track(self.active_voice)
         self.selected_ids = {n.note_id for n in tr.notes}
         self.selection_changed.emit()
@@ -600,6 +627,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.project_mutated.emit("Nudge notes")
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        if self.locked:
+            return
         key = event.key()
         mods = event.modifiers()
         ctrl = bool(mods & QtCore.Qt.KeyboardModifier.ControlModifier)
@@ -726,6 +755,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.selection_changed.emit()
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.locked:
+            return
         pos = event.position().toPoint()
         mods = event.modifiers()
         shift = bool(mods & QtCore.Qt.KeyboardModifier.ShiftModifier)
@@ -786,6 +817,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self._draw_note_at(pos)
 
     def mouseDoubleClickEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.locked:
+            return
         pos = event.position().toPoint()
         if event.button() != QtCore.Qt.MouseButton.LeftButton or pos.x() < KEY_WIDTH:
             return super().mouseDoubleClickEvent(event)
@@ -814,6 +847,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.selected_ids = set(id_map.values())
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.locked:
+            return
         pos = event.position().toPoint()
         self._drag_cur_pos = pos
         if self._drag_mode is None:
@@ -907,6 +942,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.selection_changed.emit()
 
     def mouseReleaseEvent(self, event: QtGui.QMouseEvent) -> None:
+        if self.locked:
+            return
         mode = self._drag_mode
         if mode in ("move", "resize", "resize_start", "erase") and self._drag_changed:
             self._recompute_size()
@@ -998,6 +1035,9 @@ class PianoRollCanvas(QtWidgets.QWidget):
             other_tr = self.project.track(other_vid)
             ghost_pen = QtGui.QColor("#d97706") if other_vid == VoiceId.B else QtGui.QColor("#14b8a6")
             ghost_fill = QtGui.QColor(217, 119, 6, 26) if other_vid == VoiceId.B else QtGui.QColor(20, 184, 166, 26)
+            if other_tr.role == "beatbox":
+                ghost_pen = QtGui.QColor("#484f5a")
+                ghost_fill = QtGui.QColor(120, 130, 140, 20)
             for gn in other_tr.notes:
                 if MIN_PITCH_VIEW <= gn.pitch <= MAX_PITCH_VIEW:
                     p.setBrush(ghost_fill)
@@ -1012,7 +1052,9 @@ class PianoRollCanvas(QtWidgets.QWidget):
                 continue
             r = self._note_rect(n)
             asgn = asgn_map.get(n.note_id)
-            if asgn and not asgn.supported:
+            if self.locked:
+                fill = QtGui.QColor("#414854")
+            elif asgn and not asgn.supported:
                 fill = QtGui.QColor("#ef4444")
             elif asgn and asgn.unassigned:
                 fill = QtGui.QColor("#64748b")
@@ -1022,6 +1064,8 @@ class PianoRollCanvas(QtWidgets.QWidget):
                 fill = base_col
             p.setBrush(fill)
             border = QtGui.QColor("#ffffff") if n.note_id in self.selected_ids else QtGui.QColor("#2dd4bf" if self.active_voice == VoiceId.A else "#fbbf24")
+            if self.locked:
+                border = QtGui.QColor("#707a89")
             p.setPen(QtGui.QPen(border, 2 if n.note_id in self.selected_ids else 1))
             p.drawRoundedRect(r, 3, 3)
             mark = _modifier_mark(n)
@@ -1055,6 +1099,7 @@ class _SidebarVoiceCard(QtWidgets.QFrame):
     """Compact left-sidebar card for Voice A or Voice B matching the mockup."""
 
     changed = Signal()
+    role_changed = Signal(str, str)
     selected_for_edit = Signal(str)
     edit_preset_requested = Signal(str)
 
@@ -1083,6 +1128,12 @@ class _SidebarVoiceCard(QtWidgets.QFrame):
         body = QtWidgets.QVBoxLayout()
         body.setContentsMargins(8, 2, 8, 2)
         body.setSpacing(5)
+        self.cmb_role = QtWidgets.QComboBox()
+        self.cmb_role.addItems(["Sing", "Beatbox"])
+        self.cmb_role.setAccessibleName(f"Voice {voice_id.value} role")
+        self.cmb_role.activated.connect(
+            lambda _: self.role_changed.emit(voice_id.value, self.cmb_role.currentText().lower()))
+        body.addWidget(self.cmb_role)
 
         r1 = QtWidgets.QHBoxLayout()
         r1.addWidget(QtWidgets.QLabel("Preset:"))
@@ -1145,6 +1196,7 @@ class _SidebarVoiceCard(QtWidgets.QFrame):
         self.project = project
         self._syncing = True
         tr = project.track(self.voice_id)
+        self.cmb_role.setCurrentText(tr.role.title())
         self.btn_header.setText(f"VOICE {self.voice_id.value}      Channel {tr.midi_channel}")
         presets = all_available_presets(project)
         self.cmb_preset.clear()
@@ -1158,8 +1210,8 @@ class _SidebarVoiceCard(QtWidgets.QFrame):
         self._update_db_label(tr.preview_level)
         now_s = tr.compiled_syllables[0].display_text if len(tr.compiled_syllables) > 0 else "—"
         nxt_s = tr.compiled_syllables[1].display_text if len(tr.compiled_syllables) > 1 else "—"
-        self.lbl_now.setText(f"Now:  {now_s}")
-        self.lbl_next.setText(f"Next: {nxt_s}")
+        self.lbl_now.setText("Beatbox" if tr.role == "beatbox" else f"Now:  {now_s}")
+        self.lbl_next.setText("Vocal notes saved" if tr.role == "beatbox" else f"Next: {nxt_s}")
         self._syncing = False
 
     def _update_db_label(self, lvl: float) -> None:
@@ -1274,6 +1326,7 @@ class _QuickLyricsBox(QtWidgets.QFrame):
 class PianoRollView(QtWidgets.QWidget):
     """Full Piano Roll workspace with left voice sidebar, pinned top/bottom lanes, and quick-lyrics bar."""
 
+    role_changed = Signal(str, str)
     project_mutated = Signal(str)
     seek_requested = Signal(int)
     preview_note_requested = Signal(str, int)
@@ -1301,6 +1354,8 @@ class PianoRollView(QtWidgets.QWidget):
         self.card_b.selected_for_edit.connect(lambda _v: self.select_voice(VoiceId.B))
         self.card_a.edit_preset_requested.connect(self.edit_preset_requested.emit)
         self.card_b.edit_preset_requested.connect(self.edit_preset_requested.emit)
+        for card in (self.card_a, self.card_b):
+            card.role_changed.connect(self.role_changed.emit)
         sidebar.addWidget(self.card_a)
         sidebar.addWidget(self.card_b)
 
@@ -1393,6 +1448,8 @@ class PianoRollView(QtWidgets.QWidget):
         self.cmb_cons.activated.connect(lambda _i: self.canvas.set_note_modifier("consonant_speed", self.cmb_cons.currentData()))
         tools.addWidget(self.cmb_tone)
         tools.addWidget(self.cmb_cons)
+        self.note_tools = (self.btn_tool_select, self.btn_tool_draw, btn_q1, btn_q2, btn_dup,
+                           btn_ns, self.cmb_tone, self.cmb_cons)
         tools.addStretch(1)
 
         self.lbl_sel_info = QtWidgets.QLabel("")
@@ -1405,6 +1462,8 @@ class PianoRollView(QtWidgets.QWidget):
         self.top_bar = _TopRulerOverviewBar(self.canvas, self)
         self.bottom_bar = _BottomLyricsVelocityBar(self.canvas, self)
 
+        self.lock_hint = QtWidgets.QLabel()
+        self.lock_hint.setStyleSheet("background:#343c49; padding:5px; color:#e2e8f0")
         self.scroll = QtWidgets.QScrollArea()
         self.scroll.setWidget(self.canvas)
         self.scroll.setWidgetResizable(False)
@@ -1435,6 +1494,7 @@ class PianoRollView(QtWidgets.QWidget):
         pr_lay = QtWidgets.QVBoxLayout(pr_frame)
         pr_lay.setContentsMargins(0, 0, 0, 0)
         pr_lay.setSpacing(0)
+        pr_lay.addWidget(self.lock_hint)
         pr_lay.addWidget(self.top_bar)
         pr_lay.addWidget(self.scroll, 1)
         pr_lay.addWidget(self.bottom_bar)
@@ -1456,6 +1516,7 @@ class PianoRollView(QtWidgets.QWidget):
         right.addLayout(lyr_row)
 
         root.addLayout(right, 1)
+        self._on_active_voice_changed(self.canvas.active_voice.value)
 
     def set_project(self, project: Project) -> None:
         self.project = project
@@ -1468,7 +1529,9 @@ class PianoRollView(QtWidgets.QWidget):
         if idx >= 0:
             self.cmb_artic.setCurrentIndex(idx)
         self._updating = False
+        self.bottom_bar._drag_note_id = None
         self.canvas.set_project(project)
+        self._on_active_voice_changed(self.canvas.active_voice.value)
 
     def refresh_views(self) -> None:
         self.card_a.refresh_from_project(self.project)
@@ -1486,7 +1549,14 @@ class PianoRollView(QtWidgets.QWidget):
 
     def _on_active_voice_changed(self, vid_str: str) -> None:
         vid = VoiceId(vid_str)
-        bg = "#128c7e" if vid == VoiceId.A else "#b87424"
+        locked = self.canvas.locked
+        self.lock_hint.setText(f"Voice {vid.value} is beatboxing. Select Sing on its voice card to edit notes.")
+        self.lock_hint.setVisible(locked)
+        self.cmb_artic.setEnabled(not locked)
+        self.bottom_bar.setEnabled(not locked)
+        for widget in self.note_tools:
+            widget.setEnabled(not locked)
+        bg = "#64748b" if locked else "#128c7e" if vid == VoiceId.A else "#b87424"
         self.lbl_active_badge.setText(f" Voice {vid.value} ")
         self.lbl_active_badge.setStyleSheet(f"background-color: {bg}; color: white; font-weight: bold; border-radius: 4px; padding: 2px 8px;")
         self._updating = True

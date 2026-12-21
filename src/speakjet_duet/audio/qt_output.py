@@ -143,6 +143,7 @@ class _DuetsPCMStream(QtCore.QIODevice):
             if not retain_position:
                 self.playhead_tick = 0
             self.mixer.reset_both()
+            self._live_actions.clear()
             self._scheduled.clear()
             self._ev_idx = 0
             return self.playhead_tick
@@ -216,10 +217,10 @@ class _DuetsPCMStream(QtCore.QIODevice):
         self.mixer.muted_a = project.voice_a.muted or (solo_any and not project.voice_a.solo)
         self.mixer.muted_b = project.voice_b.muted or (solo_any and not project.voice_b.solo)
 
-    def _init_segment_locked(self, start_tick: int) -> None:
+    def _init_segment_locked(self, start_tick: int, *, wrap=False) -> None:
         assert self.snapshot is not None
         snap = self.snapshot
-        self.mixer.reset_both()
+        self.mixer.reset_both(preserve_beats=wrap)
         self._origin_tick = max(0, start_tick)
         self.playhead_tick = self._origin_tick
         self._frames_in_segment = 0
@@ -269,6 +270,7 @@ class _DuetsPCMStream(QtCore.QIODevice):
                 scheduled.append((frame, seq, vid, ev))
                 seq += 1
         scheduled.sort(key=lambda item: (item[0], item[3].priority, item[1]))
+        self.mixer.beats.schedule(snap, self._origin_tick, end_tick, elapsed_frames=self._frames_in_segment)
         self._scheduled = scheduled
         self._ev_idx = 0
 
@@ -334,7 +336,7 @@ class _DuetsPCMStream(QtCore.QIODevice):
                     if delta_end <= 0:
                         if self._loop_enabled:
                             # Half-open [start, end) loop seam: stop outgoing, reconstruct at loop_start
-                            self._init_segment_locked(self._loop_start_tick)
+                            self._init_segment_locked(self._loop_start_tick, wrap=True)
                             continue
                         else:
                             self.playing = False
@@ -537,6 +539,17 @@ class QtAudioPreviewPlayer(QtCore.QObject):
             self._sink.reset()
             self._io = self._sink.start()
         self._pending_pcm = b""
+
+    def audition_beat(self, vid, sound):
+        if not self.ensure_sink_started():
+            return False, self.status_message
+        with self._stream._lock:
+            if (self.is_playing or vid in self.mixer.beats.active or self.mixer.voice(vid).is_active
+                    or any(a.voice == vid for a in self._stream._live_actions)):
+                return False, f"Voice {vid.value} is busy."
+            self.mixer.beats.trigger(vid.value, sound.components, sound.speed)
+        self._pump_audio()
+        return True, f"Voice {vid.value} - approximate preview - {sound.duration_ms:.0f} ms"
 
     def send_live_actions(self, actions: List[EngineAction]) -> None:
         if not actions:

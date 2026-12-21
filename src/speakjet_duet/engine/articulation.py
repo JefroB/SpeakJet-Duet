@@ -758,6 +758,8 @@ def reconstruct_voice_state_at_tick(
     engine.cursor = max(0, track.timeline_start_token_index)
     engine.disarmed = False
 
+    if track.role == "beatbox" or not track.timeline_enabled:
+        return engine, [], []
     events = build_sorted_timeline_events(track)
     remaining: List[TimelineScoreEvent] = []
 

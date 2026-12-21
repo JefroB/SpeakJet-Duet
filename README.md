@@ -4,6 +4,17 @@ A two-voice vocal instrument for the SpeakJet Duet A0 board. You write two sung 
 
 It runs on a Raspberry Pi 400, a Raspberry Pi 500 and Windows.
 
+## Try the Beats tab
+
+Open [Beats-Check.sjduet](docs/Beats-Check.sjduet) and press **Play** inside **Beats**. The example opens with two beatbox voices. Switch A to **Sing** and use the main **Play** button to hear the saved vocal part with B's rhythm. Each chip has one role for the song. Switching roles stops playback and keeps the other part for later.
+
+- In a new song both voices sing. Switch either voice to **Beatbox** to get nine starter sounds. Click a step to place or clear a hit. Clicking another row in the same column moves that chip's hit.
+- Try `P F`, `Fast P F` or `T S` in **Sound Builder**. Audition on either idle chip, then pick a beatbox voice and choose **Add as row**. Double-click an effect to append its code. Nicknames stay in the song.
+- The line under a hit shows its estimated duration. **!** means late. **×** means playback skips the hit because it would be at least one sixteenth late. The step stays editable. Try a shorter sound or a faster speech Speed.
+- Choose 16 or 32 steps. **Dup** makes an independent copy. The selected pattern repeats during song playback. The Beats tab has its own Play and Loop controls for hearing the pattern alone.
+
+Software Preview and WAV files use approximate speech and effects. The [board check](docs/Beats-board-check.md) describes the timing examples. Saving uses version 2 of the song format. This version opens older songs, but earlier builds cannot open new saves. Use **Save As** to keep a version 1 copy.
+
 - `src/speakjet_duet/`: the app (Python, Qt6)
 - `scripts/`: Pi installer and launchers
 - `hardware/`: A0 board KiCad files, Gerbers and BOM

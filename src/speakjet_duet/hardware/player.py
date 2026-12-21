@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Optional
 
+from speakjet_duet.engine.beats import project_events
 from speakjet_duet.engine.articulation import EngineAction
 from speakjet_duet.hardware.board import (
     DinMidiReader,
@@ -26,6 +27,8 @@ from speakjet_duet.hardware.board import (
 )
 from speakjet_duet.hardware.planner import (
     HardwarePlan,
+    beat_component_seconds,
+    beat_payload,
     HardwareTiming,
     HardwareWrite,
     live_attack_payload,
@@ -40,6 +43,7 @@ from speakjet_duet.qt_compat import QtCore, Signal
 LIVE_HOLD_CHUNK_S = 0.16  # how much held vowel to queue at a time for live notes
 LIVE_TOPUP_MARGIN_S = 0.07  # top up when less than this is left in the chip
 RESET_RECOVERY_S = 0.35  # chips ignore serial input while coming out of reset
+PHRASE_TIMEOUT_S = 1.0  # upper limit on retries when the singing FIFO stays full
 BAUD_SECONDS_PER_BYTE = 10.0 / 9600.0
 
 
@@ -88,6 +92,7 @@ class HardwarePlayer(QtCore.QObject):
         self._project: Optional[Project] = None
         self._playing = False
         self._writes: List[HardwareWrite] = []
+        self._pending_phrases: Dict[VoiceId, tuple[HardwareWrite, float]] = {}
         self._idx = 0
         self._t0 = 0.0
         self._origin_tick = 0
@@ -101,6 +106,8 @@ class HardwarePlayer(QtCore.QObject):
         self._live: Dict[VoiceId, Optional[_LiveVoice]] = {VoiceId.A: None, VoiceId.B: None}
         self._block_until = 0.0
         self._pending_live: List[EngineAction] = []
+        self._auditions = {}
+        self._beat_ends: Dict[VoiceId, list[float]] = {}
 
     # ------------------------------------------------------------------ connection
 
@@ -146,6 +153,7 @@ class HardwarePlayer(QtCore.QObject):
 
         with self._lock:
             self._ports = ports
+            self._beat_ends.clear()
             now = self._clock()
             self._chip_free_at = {VoiceId.A: now, VoiceId.B: now}
 
@@ -221,24 +229,48 @@ class HardwarePlayer(QtCore.QObject):
         with self._lock:
             self._project = project
 
+    def audition_beat(self, vid, sound):
+        with self._lock:
+            if vid not in self._ports or self._project is None:
+                return False, f"Voice {vid.value} is not connected. Check Setup."
+            if (self._playing or self._live[vid] or vid in self._auditions
+                    or any(a.voice == vid for a in self._pending_live)
+                    or self._chip_free_at[vid] > self._clock()
+                    or (self._gpio and self._gpio.busy(vid))):
+                return False, f"Voice {vid.value} is busy."
+            payload = beat_payload(self._project, vid, sound.payload)
+            self._auditions[vid] = (payload, beat_component_seconds(self._project, vid, sound.components))
+        self._wake.set()
+        return True, f"Voice {vid.value} - board - estimated {sound.duration_ms:.0f} ms"
+
+    def _busy_ms(self, origin):
+        return {vid.value: max(0., (free - origin) * 1000) for vid, free in self._chip_free_at.items()}
+
     def play_snapshot(self, project: Project, start_tick: int) -> bool:
         if not self.connected:
             return False
         snap = project.clone_snapshot()
-        plan = plan_hardware_performance(snap, start_tick, timing=self.timing)
+        plan = plan_hardware_performance(snap, start_tick, timing=self.timing, busy_ms=self._busy_ms(self._clock()))
         loop_plan = None
         if snap.loop.enabled and start_tick < snap.loop.end_tick:
             loop_plan = plan_hardware_performance(snap, snap.loop.start_tick, timing=self.timing)
         with self._lock:
             self._project = snap
             self._live = {VoiceId.A: None, VoiceId.B: None}
+            self._auditions.clear()
+            self._pending_live.clear()
             self._loop_plan = loop_plan
             self._start_plan_locked(plan, start_tick, max(self._clock(), self._block_until))
             self._playing = True
         self._wake.set()
         return True
 
-    def _start_plan_locked(self, plan: HardwarePlan, origin_tick: int, t0: float) -> None:
+    def _start_plan_locked(self, plan: HardwarePlan, origin_tick: int, t0: float,
+                           *, preserve_pending: bool = False) -> None:
+        # A loop seam resets the song clock, but a stalled chip may still accept
+        # its final phrase before the absolute retry deadline expires.
+        if not preserve_pending:
+            self._pending_phrases.clear()
         self._writes = plan.writes
         self._idx = 0
         self._end_s = plan.end_s
@@ -257,9 +289,38 @@ class HardwarePlayer(QtCore.QObject):
             # Plan from just past anything already sent (writes go out `lead_s` early).
             sent_until_s = max(0.0, now - self._t0) + self.timing.lead_s + 0.003
             new_origin = self._origin_tick + snap.seconds_to_tick(sent_until_s)
-            end_tick = snap.loop.end_tick if (snap.loop.enabled and new_origin < snap.loop.end_tick) else None
-            plan = plan_hardware_performance(snap, new_origin, end_tick=end_tick, timing=self.timing, include_initial=False)
+            end_tick = snap.loop.end_tick if snap.loop.enabled else snap.total_ticks()
+            if new_origin >= end_tick:
+                self._pending_phrases.clear()
+                # The send-ahead horizon already covers the end. Keep this seam
+                # instead of planning the remainder of the song past the loop.
+                self._project = snap
+                self._loop_plan = (plan_hardware_performance(snap, snap.loop.start_tick, timing=self.timing)
+                                   if snap.loop.enabled else None)
+                return
             shift = snap.tick_to_seconds(new_origin - self._origin_tick)
+            busy = self._busy_ms(self._t0 + shift)
+            waiting = []
+            for write in self._writes[self._idx:]:
+                if not write.beat or write.nominal_tick >= new_origin:
+                    continue
+                # A delayed, unsent hit belongs to an earlier column. Keep it
+                # only while its row is still audible and still owns the step.
+                events = project_events(snap, write.nominal_tick, write.nominal_tick + 1)
+                for event in events:
+                    if event.row_id == write.row_id and event.chip == write.voice.value:
+                        at = max(0., write.at_s - shift)
+                        onset = max(0., write.beat_onset_s - shift)
+                        waiting.append(replace(write, at_s=at, beat_onset_s=onset,
+                                               payload=beat_payload(snap, write.voice, event.payload),
+                                               component_seconds=beat_component_seconds(snap, write.voice, event.components),
+                                               est_duration_s=event.duration_ms / 1000))
+                        busy[event.chip] = onset * 1000 + event.duration_ms
+            plan = plan_hardware_performance(snap, new_origin, end_tick=end_tick, timing=self.timing,
+                                             include_initial=False, busy_ms=busy)
+            if waiting:
+                plan.writes.extend(waiting)
+                plan.writes.sort(key=lambda w: (w.at_s, w.voice.value))
             self._project = snap
             self._start_plan_locked(plan, new_origin, self._t0 + shift)
             self._playhead_tick = self._origin_tick
@@ -273,12 +334,14 @@ class HardwarePlayer(QtCore.QObject):
         with self._lock:
             was_playing = self._playing
             self._playing = False
+            self._pending_phrases.clear()
             self._writes = []
             self._idx = 0
             self._live = {VoiceId.A: None, VoiceId.B: None}
             self._pending_live = []
-            if was_playing and self.settings.reset_on_stop:
-                self._clear_buffers_locked()
+            self._auditions.clear()
+            if self.settings.reset_on_stop:
+                self._clear_buffers_locked(beats_only=not was_playing)
             if not retain_position:
                 self._playhead_tick = 0
             return self._playhead_tick
@@ -287,12 +350,14 @@ class HardwarePlayer(QtCore.QObject):
         """Panic: stop everything and reset both chips."""
         with self._lock:
             self._playing = False
+            self._pending_phrases.clear()
             self._writes = []
             self._live = {VoiceId.A: None, VoiceId.B: None}
             self._pending_live = []
+            self._auditions.clear()
             self._silence_locked(only_if_speaking=False)
 
-    def _clear_buffers_locked(self) -> None:
+    def _clear_buffers_locked(self, *, beats_only: bool = False) -> None:
         """Stop: drop everything queued in both chips without resetting them.
 
         A reset (line or SCP "W") makes the chips announce "Ready"; SCP Clear
@@ -300,12 +365,21 @@ class HardwarePlayer(QtCore.QObject):
         """
         now = self._clock()
         for vid, port in self._ports.items():
+            remaining = next((end for end in self._beat_ends.get(vid, ()) if end > now), None)
+            if beats_only and remaining is None:
+                continue
             try:
                 port.write(CLEAR_BUFFER_COMMAND)  # type: ignore[attr-defined]
             except Exception as exc:
                 self.hardware_log.emit(f"Voice {vid.value} clear failed: {exc}")
                 continue
-            self._chip_free_at[vid] = min(self._chip_free_at[vid], now + 0.2)
+            # Clear Buffer discards queued bytes, but a component already
+            # playing (e.g. a 600 ms alarm) must finish before the next hit.
+            if remaining is not None:
+                self._beat_ends[vid] = [remaining]
+                self._chip_free_at[vid] = remaining
+            else:
+                self._chip_free_at[vid] = min(self._chip_free_at[vid], now + 0.2)
 
     def _silence_locked(self, only_if_speaking: bool) -> None:
         now = self._clock()
@@ -319,6 +393,7 @@ class HardwarePlayer(QtCore.QObject):
         except Exception as exc:
             self.hardware_log.emit(f"Reset line failed: {exc}")
             return
+        self._beat_ends.clear()
         self._block_until = self._clock() + RESET_RECOVERY_S
         for v in (VoiceId.A, VoiceId.B):
             self._chip_free_at[v] = now
@@ -344,7 +419,7 @@ class HardwarePlayer(QtCore.QObject):
             payload, est, hold = live_attack_payload(
                 act.token, act.pitch_hz, act.level, preset, LIVE_HOLD_CHUNK_S * 1000.0, self.timing
             )
-            self._write_locked(vid, payload, est)
+            self._write_live_locked(vid, payload, est)
             self._live[vid] = _LiveVoice(act.token, hold, int(preset.speed), act.pitch_hz, act.level, act.phrase_generation)
         elif live is None or act.phrase_generation != live.generation:
             return
@@ -352,7 +427,7 @@ class HardwarePlayer(QtCore.QObject):
             live.pitch_hz, live.level = act.pitch_hz, act.level
             payload, est = live_hold_payload(live.hold, live.speed, LIVE_HOLD_CHUNK_S * 1000.0, self.timing,
                                              pitch_hz=act.pitch_hz, level=act.level)
-            self._write_locked(vid, payload, est)
+            self._write_live_locked(vid, payload, est)
         elif act.kind == "update_level":
             live.level = act.level
         elif act.kind == "release":
@@ -360,14 +435,22 @@ class HardwarePlayer(QtCore.QObject):
                 live.token, live.speed, act.release_policy == ReleasePolicy.ARTICULATED_RELEASE, self.timing
             )
             if payload:
-                self._write_locked(vid, payload, est)
+                self._write_live_locked(vid, payload, est)
             self._live[vid] = None
         elif act.kind == "stop_hard":
             self._live[vid] = None
 
     # ------------------------------------------------------------------ thread
 
-    def _write_locked(self, vid: VoiceId, payload: bytes, est_s: float) -> None:
+    def _write_live_locked(self, vid: VoiceId, payload: bytes, est_s: float) -> None:
+        # Live actions cannot be replayed after a newer key or generation.
+        if self._gpio and self._chip_free_at[vid] - self._clock() > 0.3 and self._gpio.busy(vid):
+            self.hardware_log.emit(f"Voice {vid.value} busy, skipped live write.")
+            return
+        self._write_locked(vid, payload, est_s)
+
+    def _write_locked(self, vid: VoiceId, payload: bytes, est_s: float, *, beat=False,
+                      planned_onset: Optional[float] = None, component_seconds: tuple[float, ...] = ()) -> None:
         port = self._ports.get(vid)
         if port is None or not payload:
             return
@@ -375,24 +458,59 @@ class HardwarePlayer(QtCore.QObject):
         if now < self._block_until:
             time.sleep(self._block_until - now)
             now = self._clock()
-        # The chip's FIFO is 64 bytes. If it already has a backlog, wait for the
-        # buffer-half-full line to drop before adding more.
-        if self._gpio is not None and self._chip_free_at[vid] - now > 0.3:
-            deadline = now + 1.0
-            while self._clock() < deadline and self._gpio.busy(vid):
-                time.sleep(0.01)
+        # Scheduled phrases check FIFO availability in _dispatch_locked.
+        if beat:
+            if (len(payload) > 64 or self._chip_free_at[vid] - now > self.timing.lead_s + .015
+                    or (self._gpio and self._gpio.busy(vid))):
+                self.hardware_log.emit(f"Voice {vid.value} busy, skipped beat.")
+                return
         try:
             port.write(payload)  # type: ignore[attr-defined]
         except Exception as exc:
             self.hardware_log.emit(f"Voice {vid.value} write failed: {exc}")
             return
         start = max(now + 4 * BAUD_SECONDS_PER_BYTE, self._chip_free_at[vid])
+        # Sending setup bytes early must never shorten the estimated acoustic
+        # tail. A genuinely late send can still move the chip's free time out.
+        if planned_onset is not None:
+            start = max(start, planned_onset)
         self._chip_free_at[vid] = start + est_s
+        if beat:
+            ends = [t for t in self._beat_ends.get(vid, ()) if t > now]
+            for duration in component_seconds:
+                start += duration
+                ends.append(start)
+            self._beat_ends[vid] = ends
+
+    def _dispatch_locked(self, elapsed: float, now: float) -> None:
+        # Never sleep on a full singing FIFO. Retry once per worker iteration,
+        # keeping at most one current phrase per chip, even across long stalls.
+        while self._idx < len(self._writes) and self._writes[self._idx].at_s <= elapsed:
+            w = self._writes[self._idx]
+            self._idx += 1
+            if w.beat:
+                self._write_locked(w.voice, w.payload, w.est_duration_s, beat=True,
+                                   planned_onset=self._t0 + w.beat_onset_s, component_seconds=w.component_seconds)
+            else:
+                if w.voice in self._pending_phrases:
+                    self.hardware_log.emit(f"Voice {w.voice.value} busy, superseded pending phrase.")
+                self._pending_phrases[w.voice] = (w, now + PHRASE_TIMEOUT_S)
+        for vid, (w, deadline) in list(self._pending_phrases.items()):
+            if now >= deadline:
+                self.hardware_log.emit(f"Voice {vid.value} busy, skipped expired phrase.")
+            elif self._gpio and self._gpio.busy(vid):
+                continue
+            else:
+                self._write_locked(vid, w.payload, w.est_duration_s)
+            del self._pending_phrases[vid]
 
     def _run(self) -> None:
         while self._running:
             finished = False
             with self._lock:
+                for vid, (payload, durations) in self._auditions.items():
+                    self._write_locked(vid, payload, sum(durations), beat=True, component_seconds=durations)
+                self._auditions.clear()
                 if self._pending_live:
                     pending, self._pending_live = self._pending_live, []
                     for act in pending:
@@ -401,16 +519,19 @@ class HardwarePlayer(QtCore.QObject):
                 next_due = now + 0.02
                 if self._playing:
                     elapsed = now - self._t0
-                    while self._idx < len(self._writes) and self._writes[self._idx].at_s <= elapsed:
-                        w = self._writes[self._idx]
-                        self._idx += 1
-                        self._write_locked(w.voice, w.payload, w.est_duration_s)
+                    self._dispatch_locked(elapsed, now)
                     if self._project is not None:
                         self._playhead_tick = self._origin_tick + self._project.seconds_to_tick(max(0.0, elapsed))
                     if elapsed >= self._end_s:
                         if self._loop_plan is not None and self._project is not None:
-                            self._start_plan_locked(self._loop_plan, self._project.loop.start_tick, self._t0 + self._end_s)
+                            origin = self._t0 + self._end_s
+                            start = self._project.loop.start_tick
+                            if any(t.role == "beatbox" for t in (self._project.voice_a, self._project.voice_b)):
+                                self._loop_plan = plan_hardware_performance(
+                                    self._project, start, timing=self.timing, busy_ms=self._busy_ms(origin))
+                            self._start_plan_locked(self._loop_plan, start, origin, preserve_pending=True)
                         else:
+                            self._pending_phrases.clear()
                             self._playing = False
                             finished = True
                     if self._idx < len(self._writes):
@@ -422,7 +543,7 @@ class HardwarePlayer(QtCore.QObject):
                 for vid, live in self._live.items():
                     if live is not None and self._chip_free_at[vid] - now < LIVE_TOPUP_MARGIN_S:
                         payload, est = live_hold_payload(live.hold, live.speed, LIVE_HOLD_CHUNK_S * 1000.0, self.timing)
-                        self._write_locked(vid, payload, est)
+                        self._write_live_locked(vid, payload, est)
 
                 # Activity LEDs follow the estimated speaking state.
                 if self._gpio is not None:

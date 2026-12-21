@@ -24,6 +24,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from speakjet_duet.engine.beats import estimate_component_duration_ms, project_events
 from speakjet_duet.engine.articulation import EngineAction, TimelineScoreEvent, reconstruct_voice_state_at_tick
 from speakjet_duet.lyrics.allophones import ALLOPHONES_BY_NAME, AllophoneSpec
 from speakjet_duet.models.project import Project, ReleasePolicy, SyllableToken, VoiceId, VoicePreset
@@ -83,6 +84,11 @@ class HardwareWrite:
     payload: bytes
     est_duration_s: float
     label: str
+    beat: bool = False
+    nominal_tick: int = -1
+    row_id: str = ""
+    beat_onset_s: float = 0.0  # musical time, before wire lead is applied
+    component_seconds: Tuple[float, ...] = ()
 
 
 @dataclass
@@ -375,12 +381,23 @@ def phrases_from_actions(
     return phrases
 
 
+def beat_component_seconds(project, vid, components):
+    return tuple(estimate_component_duration_ms(c, project.beat_speeds[vid]) / 1000
+                 for c in components)
+
+
+def beat_payload(project, vid, body):
+    track = project.track(vid)
+    return encode_volume(_volume_byte(track.preset.level)) + encode_speed(project.beat_speeds[vid]) + body
+
+
 def plan_hardware_performance(
     project: Project,
     start_tick: int,
     end_tick: Optional[int] = None,
     timing: HardwareTiming = HardwareTiming(),
     include_initial: bool = True,
+    busy_ms=None,
 ) -> HardwarePlan:
     """Plan every chip write from `start_tick` up to `end_tick` (default: song end or loop end)."""
     if end_tick is None:
@@ -410,6 +427,17 @@ def plan_hardware_performance(
                 )
             )
             chip_free_s = at_s + dur_s
+    for event in project_events(project, start_tick, end_tick, busy_ms):
+        if event.skipped:
+            continue
+        vid = VoiceId(event.chip)
+        onset = event.effective_onset_ms / 1000 - project.tick_to_seconds(start_tick)
+        if onset < end_s:
+            writes.append(HardwareWrite(max(0., onset - timing.lead_s), vid,
+                                        beat_payload(project, vid, event.payload), event.duration_ms / 1000,
+                                        f"Beat {event.step + 1}", beat=True, nominal_tick=event.nominal_tick,
+                                        row_id=event.row_id, beat_onset_s=onset,
+                                        component_seconds=beat_component_seconds(project, vid, event.components)))
     writes.sort(key=lambda w: (w.at_s, w.voice.value))
     return HardwarePlan(writes=writes, end_s=end_s)
 
