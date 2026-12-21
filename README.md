@@ -155,6 +155,7 @@ The app remembers these settings.
 | A voice port won't open ("Permission denied" or "busy") | Close any other program using it (for example `speakjet_ready.py`). Your user must be in the `dialout` group (the default Pi user is). |
 | **Detect Ports** finds nothing | The UART lines above aren't in `config.txt`, or you haven't rebooted. |
 | LEDs never light | Untick and re-tick **Use LEDs and reset line**, then Connect again. Check `pinctrl set 22 op dh` lights the voice A LED from a terminal. |
+| Voice A sounds wrong (slow, garbled or silent) | Close the app and run `bash scripts/check_serial.sh`. It prints one OK or PROBLEM line per check, with the fix for each problem. |
 
 ---
 
