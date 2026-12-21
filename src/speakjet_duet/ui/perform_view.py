@@ -216,7 +216,11 @@ class VoiceStripWidget(QtWidgets.QFrame):
         self.btn_solo.setCheckable(True)
         self.btn_solo.setFixedWidth(34)
         self.btn_solo.toggled.connect(self._on_param_changed)
-        self.chk_loop = QtWidgets.QCheckBox("Loop lyrics")
+        self.chk_loop = QtWidgets.QCheckBox("Loop lyrics in song")
+        self.chk_loop.setToolTip(
+            "Playing live (on-screen keys or MIDI) always starts over at the first syllable after the last one. "
+            "This option is for the song: tick it to have notes past the end of the lyrics start the lyrics again."
+        )
         self.chk_loop.toggled.connect(self._on_param_changed)
         btn_row.addWidget(self.btn_mute)
         btn_row.addWidget(self.btn_solo)
@@ -291,7 +295,7 @@ class VoiceStripWidget(QtWidgets.QFrame):
         )
         if eng.cursor < len(tr.compiled_syllables):
             next_txt = tr.compiled_syllables[eng.cursor].display_text
-        elif tr.lyric_loop and tr.compiled_syllables:
+        elif (tr.lyric_loop or eng.live) and tr.compiled_syllables:
             next_txt = tr.compiled_syllables[0].display_text
         else:
             next_txt = "End of script"

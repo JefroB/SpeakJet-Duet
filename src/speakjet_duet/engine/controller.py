@@ -42,8 +42,8 @@ class PerformanceEngineController(QtCore.QObject):
         self.capabilities = CapabilityRegistry()
         self.backend_mode: BackendMode = BackendMode.SOFTWARE_PREVIEW
 
-        self.engine_a = VoiceArticulationEngine(project.voice_a, project.tuning_a4_hz)
-        self.engine_b = VoiceArticulationEngine(project.voice_b, project.tuning_a4_hz)
+        self.engine_a = VoiceArticulationEngine(project.voice_a, project.tuning_a4_hz, live=True)
+        self.engine_b = VoiceArticulationEngine(project.voice_b, project.tuning_a4_hz, live=True)
 
         self.sim_a = SpeakJetProtocolSimulator("A")
         self.sim_b = SpeakJetProtocolSimulator("B")
@@ -78,8 +78,8 @@ class PerformanceEngineController(QtCore.QObject):
         """Load a new project cleanly: stops playback and starts disarmed as required."""
         self.stop(retain_position=False)
         self.project = project
-        self.engine_a = VoiceArticulationEngine(project.voice_a, project.tuning_a4_hz)
-        self.engine_b = VoiceArticulationEngine(project.voice_b, project.tuning_a4_hz)
+        self.engine_a = VoiceArticulationEngine(project.voice_a, project.tuning_a4_hz, live=True)
+        self.engine_b = VoiceArticulationEngine(project.voice_b, project.tuning_a4_hz, live=True)
         self.engine_a.disarmed = True
         self.engine_b.disarmed = True
         self.audio_player.update_mix(project)

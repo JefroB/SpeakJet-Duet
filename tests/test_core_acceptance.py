@@ -199,6 +199,27 @@ def test_automatic_legato_overlap_and_fallback():
     assert a5[-1].kind == "articulate" and a5[-1].token.display_text == "make"
 
 
+def test_live_play_starts_lyrics_over_after_the_last_syllable():
+    proj = Project()
+    lyrics = "we make"
+    proj.voice_a.compiled_syllables = LyricCompiler().compile_text(lyrics).syllables
+    assert proj.voice_a.lyric_loop is False  # the song's own loop option is off
+    live = VoiceArticulationEngine(proj.voice_a, live=True)
+    sung = []
+    for _ in range(5):
+        acts = live.note_on(48, 100)
+        sung.append(acts[-1].token.display_text)
+        live.note_off(48)
+    assert sung == ["we", "make", "we", "make", "we"]
+
+    # The song's lyric map (a non-live engine) still stops at the end.
+    song = VoiceArticulationEngine(proj.voice_a)
+    for _ in range(2):
+        song.note_on(48, 100)
+        song.note_off(48)
+    assert song.note_on(48, 100)[-1].kind != "articulate" and song.end_of_script
+
+
 def test_pedal_held_gap_still_starts_next_syllable():
     eng = _make_engine("we make")
     eng.control_change(64, 127)  # Pedal down

@@ -87,9 +87,13 @@ def apply_velocity_curve(velocity: int, curve: VelocityCurve) -> float:
 class VoiceArticulationEngine:
     """Single-voice monophonic articulation and note state machine."""
 
-    def __init__(self, track: VoiceTrack, tuning_a4_hz: float = 440.0) -> None:
+    def __init__(self, track: VoiceTrack, tuning_a4_hz: float = 440.0, live: bool = False) -> None:
         self.voice_id = track.voice_id
         self.tuning_a4_hz = tuning_a4_hz
+        # Live engines (keys, MIDI) always go back to the first syllable after the
+        # last one, so the keys never go dead. The track's "Loop lyrics" option
+        # only decides how the timeline maps extra notes.
+        self.live = live
 
         # Script state (committed revision)
         self.syllables: List[SyllableToken] = list(track.compiled_syllables)
@@ -198,9 +202,10 @@ class VoiceArticulationEngine:
             self.end_of_script = False
             return idx, self.syllables[idx]
 
+        loops = self.lyric_loop or self.live
         idx = manual_anchor if manual_anchor is not None else self.cursor
         if idx >= len(self.syllables):
-            if self.lyric_loop:
+            if loops:
                 idx = idx % len(self.syllables)
             else:
                 self.end_of_script = True
@@ -209,7 +214,7 @@ class VoiceArticulationEngine:
         token = self.syllables[idx]
         self.last_admitted_token_index = idx
         next_cursor = idx + 1
-        if next_cursor >= len(self.syllables) and self.lyric_loop:
+        if next_cursor >= len(self.syllables) and loops:
             next_cursor = 0
         self.cursor = next_cursor
         self.end_of_script = False
