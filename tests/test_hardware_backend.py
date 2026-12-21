@@ -22,7 +22,13 @@ from speakjet_duet.hardware.planner import (
 from speakjet_duet.lyrics.allophones import ALLOPHONES_BY_NAME
 from speakjet_duet.midi.wire_decoder import DecodedMidiMessage
 from speakjet_duet.models.project import ArticulationMode, SyllableToken, VoiceId, VoicePreset, create_starter_project
-from speakjet_duet.protocol.encoder import MSA_PITCH, MSA_REPEAT, MSA_SPEED, TWO_BYTE_MSA_COMMANDS
+from speakjet_duet.protocol.encoder import (
+    CLEAR_BUFFER_COMMAND,
+    MSA_PITCH,
+    MSA_REPEAT,
+    MSA_SPEED,
+    TWO_BYTE_MSA_COMMANDS,
+)
 
 
 def _parse(payload: bytes) -> List[Tuple[str, int, int]]:
@@ -185,9 +191,17 @@ def test_player_sings_song_on_the_beat_and_lights_leds(board):
     assert ["set", "22", "op", "dh"] in pin.calls  # voice A LED came on
     assert player.is_playing and player.playhead_tick > 0
 
+    resets_before = sum(1 for c in pin.calls if c[:2] == ["set", "21"])
     player.pause_or_stop()
     assert not player.is_playing
-    assert ["set", "21", "op", "dh"] in pin.calls  # chips silenced through the reset line
+    # Stop clears both chips' buffers over serial; the reset line (which makes
+    # the chips announce "Ready") is left alone.
+    assert ports["/dev/A"].writes[-1][1] == CLEAR_BUFFER_COMMAND
+    assert ports["/dev/B"].writes[-1][1] == CLEAR_BUFFER_COMMAND
+    assert sum(1 for c in pin.calls if c[:2] == ["set", "21"]) == resets_before
+
+    player.reset_both_voices()  # Reset Voices / Esc still pulses the reset line
+    assert ["set", "21", "op", "dh"] in pin.calls
 
 
 def test_live_note_sustains_until_release(board):

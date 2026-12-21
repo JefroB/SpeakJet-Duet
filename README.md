@@ -134,7 +134,7 @@ dtoverlay=uart5
 1. Open the **Setup** tab. In **SpeakJet Duet Board**, press **Detect Ports**. On a Pi 400 it picks voice A = UART0, voice B = UART5 and DIN MIDI = UART3 (each port is labelled in the list).
 2. Press **Say Ready** next to each voice. You should hear "Ready" from that voice's jack.
 3. Press **Connect**. The output switches to **Hardware — SpeakJet Duet board**.
-4. Press **Play**. Stop silences both chips (it pulses the board's reset line).
+4. Press **Play**. **Stop** clears whatever both chips still have queued, so they go quiet after the sound they're making. **Reset Voices** (or Esc) pulses the board's reset line instead: it cuts the sound at once, but the chips then say "Ready".
 
 The app remembers these settings.
 

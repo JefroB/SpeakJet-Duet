@@ -48,6 +48,10 @@ MSA_RESET_PARAMS = 31
 # SCP escape and Ready probe (literal backslash, '0', 'V', backslash, 'A')
 SCP_ESCAPE = 0x5C
 READY_COMMAND = bytes((0x5C, 0x30, 0x56, 0x5C, 0x41))
+# SCP "\0" (enter control mode), "R" (Clear Buffer: empties the 64-byte input
+# buffer), "X" (exit). Unlike the reset line or SCP "W", it does not trigger the
+# chip's power-up/reset announcement ("Ready"). SpeakJet User Manual rev 1.1, p. 7-8.
+CLEAR_BUFFER_COMMAND = bytes((0x5C, 0x30, 0x52, 0x58))
 
 # Two-byte MSA commands (command byte + 1 parameter byte)
 TWO_BYTE_MSA_COMMANDS = frozenset(

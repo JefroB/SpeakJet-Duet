@@ -2,8 +2,8 @@
 
 One background thread owns both voice UARTs. It sends the planned phrase
 writes on the beat, keeps live (keyboard) notes sustained by topping up the
-held vowel, lights each voice's LED while its chip is speaking, and silences
-both chips with the shared reset line on Stop.
+held vowel, lights each voice's LED while its chip is speaking, clears both
+chips' input buffers on Stop, and pulses the shared reset line on Reset Voices.
 
 The public methods mirror the Software Preview player so the engine controller
 can switch between them.
@@ -34,7 +34,7 @@ from speakjet_duet.hardware.planner import (
     plan_hardware_performance,
 )
 from speakjet_duet.models.project import Project, ReleasePolicy, SyllableToken, VoiceId
-from speakjet_duet.protocol.encoder import READY_COMMAND
+from speakjet_duet.protocol.encoder import CLEAR_BUFFER_COMMAND, READY_COMMAND
 from speakjet_duet.qt_compat import QtCore, Signal
 
 LIVE_HOLD_CHUNK_S = 0.16  # how much held vowel to queue at a time for live notes
@@ -278,7 +278,7 @@ class HardwarePlayer(QtCore.QObject):
             self._live = {VoiceId.A: None, VoiceId.B: None}
             self._pending_live = []
             if was_playing and self.settings.reset_on_stop:
-                self._silence_locked(only_if_speaking=True)
+                self._clear_buffers_locked()
             if not retain_position:
                 self._playhead_tick = 0
             return self._playhead_tick
@@ -291,6 +291,21 @@ class HardwarePlayer(QtCore.QObject):
             self._live = {VoiceId.A: None, VoiceId.B: None}
             self._pending_live = []
             self._silence_locked(only_if_speaking=False)
+
+    def _clear_buffers_locked(self) -> None:
+        """Stop: drop everything queued in both chips without resetting them.
+
+        A reset (line or SCP "W") makes the chips announce "Ready"; SCP Clear
+        Buffer does not. The sound a chip is already making finishes first.
+        """
+        now = self._clock()
+        for vid, port in self._ports.items():
+            try:
+                port.write(CLEAR_BUFFER_COMMAND)  # type: ignore[attr-defined]
+            except Exception as exc:
+                self.hardware_log.emit(f"Voice {vid.value} clear failed: {exc}")
+                continue
+            self._chip_free_at[vid] = min(self._chip_free_at[vid], now + 0.2)
 
     def _silence_locked(self, only_if_speaking: bool) -> None:
         now = self._clock()

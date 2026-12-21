@@ -114,7 +114,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         bl.addWidget(btn_detect, 2, 2)
 
         self.chk_gpio = QtWidgets.QCheckBox("Use LEDs and reset line (GPIO)")
-        self.chk_reset_stop = QtWidgets.QCheckBox("Silence chips on Stop (pulses reset)")
+        self.chk_reset_stop = QtWidgets.QCheckBox("Stop clears what the chips have queued")
         bl.addWidget(self.chk_gpio, 3, 0, 1, 2)
         bl.addWidget(self.chk_reset_stop, 4, 0, 1, 2)
         bl.addWidget(QtWidgets.QLabel("Chip timing:"), 5, 0)
