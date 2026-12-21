@@ -28,7 +28,20 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         self.controller = controller
         self._audio_devices = []
 
-        layout = QtWidgets.QHBoxLayout(self)
+        # Everything sits in a vertical scroll area so small screens (e.g. a Pi on a TV)
+        # scroll instead of squashing the groups.
+        outer = QtWidgets.QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.scroll_area = QtWidgets.QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+        self.scroll_area.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.scroll_area.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        content = QtWidgets.QWidget()
+        self.scroll_area.setWidget(content)
+        outer.addWidget(self.scroll_area)
+
+        layout = QtWidgets.QHBoxLayout(content)
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(12)
 
@@ -56,7 +69,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         left.addWidget(grp_mode)
 
         # Audio & MIDI group
-        grp_io = QtWidgets.QGroupBox("Audio Preview & Live MIDI Input")
+        grp_io = QtWidgets.QGroupBox("Audio Preview && Live MIDI Input")
         iol = QtWidgets.QGridLayout(grp_io)
         iol.addWidget(QtWidgets.QLabel("Audio Output:"), 0, 0)
         self.cmb_audio = QtWidgets.QComboBox()
@@ -153,6 +166,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
 
         self.txt_config_diff = QtWidgets.QPlainTextEdit()
         self.txt_config_diff.setReadOnly(True)
+        self.txt_config_diff.setMinimumHeight(100)
         self.txt_config_diff.setMaximumHeight(140)
         pl.addWidget(self.txt_config_diff)
         left.addWidget(grp_pi)
@@ -167,14 +181,16 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         cl = QtWidgets.QVBoxLayout(grp_caps)
         self.txt_caps = QtWidgets.QPlainTextEdit()
         self.txt_caps.setReadOnly(True)
+        self.txt_caps.setMinimumHeight(120)
         self.txt_caps.setMaximumHeight(180)
         cl.addWidget(self.txt_caps)
         right.addWidget(grp_caps)
 
-        grp_log = QtWidgets.QGroupBox("Bounded Engine & Diagnostics Log")
+        grp_log = QtWidgets.QGroupBox("Bounded Engine && Diagnostics Log")
         ll = QtWidgets.QVBoxLayout(grp_log)
         self.txt_log = QtWidgets.QPlainTextEdit()
         self.txt_log.setReadOnly(True)
+        self.txt_log.setMinimumHeight(220)
         ll.addWidget(self.txt_log, 1)
 
         exp_row = QtWidgets.QHBoxLayout()
