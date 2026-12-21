@@ -82,26 +82,17 @@ bash scripts/run_pi.sh ~/Music/MySong.sjduet
 
 Right-click the **speaker icon** in the top-right of the taskbar and choose your HDMI output or USB audio device. Then press **Play** in SpeakJet Duet. If you change the output while the app is open, restart the app.
 
-### Step 7 (optional): Add SpeakJet Duet to the main menu
+### Step 7: The desktop icon
 
-Paste this whole block into Terminal:
+The installer in Step 4 puts a **SpeakJet Duet** icon on the desktop and adds the app to **Menu → Sound & Video**. Double-click the icon to start the app. If the Pi asks what to do with the file, choose **Execute**.
+
+If the icon is missing, or you deleted it, run:
 
 ```bash
-mkdir -p ~/.local/share/applications
-cat > ~/.local/share/applications/speakjet-duet.desktop <<EOF
-[Desktop Entry]
-Type=Application
-Name=SpeakJet Duet
-Comment=Two-voice SpeakJet vocal instrument
-Exec=bash $HOME/SpeakJet-Duet/scripts/run_pi.sh
-Path=$HOME/SpeakJet-Duet
-Icon=audio-x-generic
-Terminal=false
-Categories=AudioVideo;Audio;
-EOF
+bash ~/SpeakJet-Duet/scripts/install_desktop_icon.sh
 ```
 
-**SpeakJet Duet** then appears under **Menu → Sound & Video**.
+To take it off the desktop and out of the menu, run the same command with `--remove` on the end.
 
 ### Updating to the newest version later
 

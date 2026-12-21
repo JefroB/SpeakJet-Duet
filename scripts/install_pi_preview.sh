@@ -50,7 +50,8 @@ fi
 echo ""
 if python3 -c "from speakjet_duet.qt_compat import QT_BINDING; print('Qt binding:', QT_BINDING)"; then
     echo "Software Preview installation complete!"
-    echo "Run with:  ${ROOT_DIR}/scripts/run_pi.sh"
+    bash "${ROOT_DIR}/scripts/install_desktop_icon.sh" || echo "Could not add the desktop icon; the app still runs from the command below."
+    echo "Start it from the SpeakJet Duet icon on the desktop, or run:  ${ROOT_DIR}/scripts/run_pi.sh"
 else
     echo "Installed, but Qt6 could not be loaded. See README.md, section 'Troubleshooting'."
     exit 1

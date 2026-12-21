@@ -43,6 +43,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "speakjet_duet.lyrics" = ["data/cmudict.dict", "data/CMUDICT_LICENSE", "data/README.md"]
+"speakjet_duet.resources" = ["speakjet-duet.png", "speakjet-duet.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

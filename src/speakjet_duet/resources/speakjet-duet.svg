@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- SpeakJet Duet app icon: two speech bubbles (voice A and voice B) with sound waves. -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#1d2430"/>
+  <!-- Voice B (back, orange) -->
+  <path d="M116 64 h96 a20 20 0 0 1 20 20 v56 a20 20 0 0 1 -20 20 h-18 l6 26 -34 -26 h-50 a20 20 0 0 1 -20 -20 v-56 a20 20 0 0 1 20 -20 z"
+        fill="#f2994a"/>
+  <!-- Voice A (front, teal) -->
+  <path d="M44 100 h100 a20 20 0 0 1 20 20 v58 a20 20 0 0 1 -20 20 h-54 l-36 28 6 -28 h-16 a20 20 0 0 1 -20 -20 v-58 a20 20 0 0 1 20 -20 z"
+        fill="#2ec4b6" stroke="#1d2430" stroke-width="8"/>
+  <!-- Sound wave in voice A -->
+  <g fill="none" stroke="#1d2430" stroke-width="10" stroke-linecap="round">
+    <line x1="58" y1="141" x2="58" y2="157"/>
+    <line x1="78" y1="127" x2="78" y2="171"/>
+    <line x1="98" y1="117" x2="98" y2="181"/>
+    <line x1="118" y1="131" x2="118" y2="167"/>
+    <line x1="138" y1="143" x2="138" y2="155"/>
+  </g>
+</svg>
