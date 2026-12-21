@@ -244,3 +244,28 @@ def test_controller_routes_din_midi_to_the_board(qapp):
     assert first and _parse(first)
     ctl._on_din_midi(DecodedMidiMessage("note_off", channel=proj.voice_a.midi_channel, data1=48, data2=0))
     ctl.shutdown()
+
+
+def test_note_stress_and_slow_consonants_reach_the_chip():
+    from speakjet_duet.models.project import NoteEvent, Project
+
+    proj = create_starter_project()
+    first = proj.voice_a.notes[0]  # "we"
+    first.tone, first.consonant_speed = "stress", "slow"
+    # Modifiers survive save/load.
+    again = NoteEvent.from_dict(first.to_dict())
+    assert (again.tone, again.consonant_speed) == ("stress", "slow")
+    assert "tone" not in proj.voice_a.notes[1].to_dict()  # defaults stay out of the file
+
+    plan = plan_hardware_performance(proj, 0)
+    payload = next(w.payload for w in plan.writes if w.voice == VoiceId.A)
+    ww, iy = ALLOPHONES_BY_NAME["WW"].code, ALLOPHONES_BY_NAME["IY"].code
+    assert bytes((8, ww)) in payload  # Slow before the onset consonant
+    assert bytes((14, iy)) in payload  # Stress on the vowel's attack
+    # Other notes are untouched (_parse rejects modifier bytes).
+    for p in [w.payload for w in plan.writes if w.voice == VoiceId.A][1:]:
+        _parse(p)
+
+    first.consonant_speed = "fast"
+    fast = next(w for w in plan_hardware_performance(proj, 0).writes if w.voice == VoiceId.A)
+    assert bytes((7, ww)) in fast.payload

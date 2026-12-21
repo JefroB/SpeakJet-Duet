@@ -461,7 +461,7 @@ class PianoRollCanvas(QtWidgets.QWidget):
         next_ord = max((n.order_index for n in tr.notes), default=0) + 1
         for n in sel:
             nid = f"{self.active_voice.value}_{uuid.uuid4().hex[:8]}"
-            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, n.start_tick + shift, n.duration_tick, n.velocity, next_ord))
+            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, n.start_tick + shift, n.duration_tick, n.velocity, next_ord, tone=n.tone, consonant_speed=n.consonant_speed))
             next_ord += 1
             new_ids.add(nid)
         self.selected_ids = new_ids
@@ -486,7 +486,7 @@ class PianoRollCanvas(QtWidgets.QWidget):
         new_ids = set()
         for n in self._clipboard:
             nid = f"{self.active_voice.value}_{uuid.uuid4().hex[:8]}"
-            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, max(0, base_tick + (n.start_tick - min_start)), n.duration_tick, n.velocity, next_ord))
+            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, max(0, base_tick + (n.start_tick - min_start)), n.duration_tick, n.velocity, next_ord, tone=n.tone, consonant_speed=n.consonant_speed))
             next_ord += 1
             new_ids.add(nid)
         self.selected_ids = new_ids
@@ -525,6 +525,19 @@ class PianoRollCanvas(QtWidgets.QWidget):
         self.refresh_assignments()
         self.selection_changed.emit()
         self.project_mutated.emit("Quantize")
+
+    def set_note_modifier(self, attr: str, value: str) -> None:
+        """Set a SpeakJet modifier ("tone" or "consonant_speed") on the selected notes."""
+        sel = [n for n in self.selected_notes() if getattr(n, attr) != value]
+        if not sel:
+            return
+        label = "Vowel tone" if attr == "tone" else "Consonant speed"
+        self._begin_undoable(f"Set {label}")
+        for n in sel:
+            setattr(n, attr, value)
+        self.update()
+        self.selection_changed.emit()
+        self.project_mutated.emit(f"Set {label}")
 
     def toggle_force_new_syllable(self) -> None:
         sel = self.selected_notes()
@@ -792,7 +805,7 @@ class PianoRollCanvas(QtWidgets.QWidget):
         id_map: Dict[str, str] = {}
         for n in self.selected_notes():
             nid = f"{self.active_voice.value}_{uuid.uuid4().hex[:8]}"
-            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, n.start_tick, n.duration_tick, n.velocity, next_ord))
+            tr.notes.append(NoteEvent(nid, self.active_voice, n.pitch, n.start_tick, n.duration_tick, n.velocity, next_ord, tone=n.tone, consonant_speed=n.consonant_speed))
             next_ord += 1
             id_map[n.note_id] = nid
         self._drag_orig_notes = {id_map[k]: v for k, v in self._drag_orig_notes.items() if k in id_map}
@@ -1011,6 +1024,14 @@ class PianoRollCanvas(QtWidgets.QWidget):
             border = QtGui.QColor("#ffffff") if n.note_id in self.selected_ids else QtGui.QColor("#2dd4bf" if self.active_voice == VoiceId.A else "#fbbf24")
             p.setPen(QtGui.QPen(border, 2 if n.note_id in self.selected_ids else 1))
             p.drawRoundedRect(r, 3, 3)
+            mark = _modifier_mark(n)
+            if mark and r.width() >= 14 and r.height() >= 8:
+                p.setPen(QtGui.QColor("#0f172a"))
+                f = p.font()
+                f.setPixelSize(max(8, min(11, r.height() - 2)))
+                f.setBold(True)
+                p.setFont(f)
+                p.drawText(r.adjusted(2, 0, -2, 0), int(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter), mark)
 
         if self._drag_mode == "marquee":
             rect = QtCore.QRect(self._drag_start_pos, self._drag_cur_pos).normalized()
@@ -1023,6 +1044,11 @@ class PianoRollCanvas(QtWidgets.QWidget):
         px = int(self._tick_to_x(self.playhead_tick))
         p.setPen(QtGui.QPen(QtGui.QColor("#2dd4bf"), 2))
         p.drawLine(px, 0, px, self.height())
+
+
+def _modifier_mark(n: NoteEvent) -> str:
+    """Short on-note marker: + stress, - relax, > fast consonants, < slow consonants."""
+    return {"stress": "+", "relax": "-"}.get(n.tone, "") + {"fast": ">", "slow": "<"}.get(n.consonant_speed, "")
 
 
 class _SidebarVoiceCard(QtWidgets.QFrame):
@@ -1345,6 +1371,28 @@ class PianoRollView(QtWidgets.QWidget):
         tools.addWidget(btn_q2)
         tools.addWidget(btn_dup)
         tools.addWidget(btn_ns)
+
+        # SpeakJet per-sound modifiers for the selected notes' syllables.
+        self.cmb_tone = QtWidgets.QComboBox()
+        for label, value in (("Vowel", "normal"), ("Stress +", "stress"), ("Relax -", "relax")):
+            self.cmb_tone.addItem(label, value)
+        self.cmb_tone.setToolTip(
+            "SpeakJet Stress / Relax for the vowel of the selected notes. Stress sounds a little tenser and "
+            "brighter, Relax a little looser and duller. Marked + or - on the note."
+        )
+        self.cmb_cons = QtWidgets.QComboBox()
+        for label, value in (("Consonants", "normal"), ("Fast >", "fast"), ("Slow <", "slow")):
+            self.cmb_cons.addItem(label, value)
+        self.cmb_cons.setToolTip(
+            "SpeakJet Fast / Slow for the consonants of the selected notes: Fast plays them in half the time, "
+            "Slow in 1 1/2 times (a longer 's' or 'n'). Marked > or < on the note."
+        )
+        for cmb in (self.cmb_tone, self.cmb_cons):
+            cmb.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.cmb_tone.activated.connect(lambda _i: self.canvas.set_note_modifier("tone", self.cmb_tone.currentData()))
+        self.cmb_cons.activated.connect(lambda _i: self.canvas.set_note_modifier("consonant_speed", self.cmb_cons.currentData()))
+        tools.addWidget(self.cmb_tone)
+        tools.addWidget(self.cmb_cons)
         tools.addStretch(1)
 
         self.lbl_sel_info = QtWidgets.QLabel("")
@@ -1469,6 +1517,12 @@ class PianoRollView(QtWidgets.QWidget):
 
     def _refresh_selection_label(self) -> None:
         sel = self.canvas.selected_notes()
+        for cmb, attr in ((self.cmb_tone, "tone"), (self.cmb_cons, "consonant_speed")):
+            values = {getattr(n, attr) for n in sel}
+            cmb.setEnabled(bool(sel))
+            cmb.blockSignals(True)
+            cmb.setCurrentIndex(max(0, cmb.findData(values.pop())) if len(values) == 1 else 0)
+            cmb.blockSignals(False)
         if len(sel) == 1:
             n = sel[0]
             res = resolve_pitch(n.pitch, transpose=self.project.track(self.canvas.active_voice).transpose)

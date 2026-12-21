@@ -155,6 +155,8 @@ def export_preview_wav(
                     channel=snap.track(vid).midi_channel,
                     note_id=ev.note.note_id,
                     force_new_syllable=ev.note.force_new_syllable,
+                    tone=ev.note.tone,
+                    consonant_speed=ev.note.consonant_speed,
                     manual_anchor=ev.note.lyric_anchor_index,
                 )
             _apply_actions_to_mixer(mixer, actions)

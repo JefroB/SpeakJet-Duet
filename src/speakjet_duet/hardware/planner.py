@@ -28,6 +28,10 @@ from speakjet_duet.engine.articulation import EngineAction, TimelineScoreEvent, 
 from speakjet_duet.lyrics.allophones import ALLOPHONES_BY_NAME, AllophoneSpec
 from speakjet_duet.models.project import Project, ReleasePolicy, SyllableToken, VoiceId, VoicePreset
 from speakjet_duet.protocol.encoder import (
+    MSA_FAST,
+    MSA_RELAX,
+    MSA_SLOW,
+    MSA_STRESS,
     encode_pitch,
     encode_speed,
     encode_timbre_bend,
@@ -134,6 +138,51 @@ def _codes(names: List[str]) -> bytes:
     return bytes(_spec(n).code for n in names if _spec(n) is not None)  # type: ignore[union-attr]
 
 
+# Per-sound SpeakJet modifiers (manual rev 1.1, Table D): Fast plays the next
+# sound in 1/2 its time, Slow in 1 1/2; Stress / Relax colour the next sound.
+_CONSONANT_PREFIX = {"fast": MSA_FAST, "slow": MSA_SLOW}
+_CONSONANT_FACTOR = {"fast": 0.5, "slow": 1.5}
+_TONE_PREFIX = {"stress": MSA_STRESS, "relax": MSA_RELAX}
+
+
+def _consonant_codes(names: List[str], mode: str) -> bytes:
+    prefix = _CONSONANT_PREFIX.get(mode)
+    out = bytearray()
+    for n in names:
+        spec = _spec(n)
+        if spec is None:
+            continue
+        if prefix is not None:
+            out.append(prefix)
+        out.append(spec.code)
+    return bytes(out)
+
+
+def _consonant_ms(names: List[str], speed: int, timing: HardwareTiming, mode: str) -> float:
+    return sum(allophone_ms(n, speed, timing) for n in names) * _CONSONANT_FACTOR.get(mode, 1.0)
+
+
+def _vowel_codes(names: List[str], tone: str) -> bytes:
+    prefix = _TONE_PREFIX.get(tone)
+    out = bytearray()
+    for n in names:
+        spec = _spec(n)
+        if spec is None:
+            continue
+        if prefix is not None:
+            out.append(prefix)
+        out.append(spec.code)
+    return bytes(out)
+
+
+def _held_with_tone(code: int, count: int, tone: str) -> bytes:
+    """Held vowel; a Stress/Relax applies to the first sound only (the attack)."""
+    prefix = _TONE_PREFIX.get(tone)
+    if prefix is None or count <= 0:
+        return encode_held(code, count)
+    return bytes((prefix, code)) + encode_held(code, count - 1)
+
+
 def _volume_byte(level: float) -> int:
     return max(0, min(127, int(round(level * 127))))
 
@@ -158,9 +207,13 @@ def build_phrase_payload(
     onset = [n for n in tok.onset if _spec(n) is not None]
     ending = [n for n in tok.ending if _spec(n) is not None] if phrase.include_ending else []
     hold, tail = hold_vowel_for(tok.nucleus)
+    cmode, tone = tok.consonant_speed, tok.tone
 
     def fixed_ms(speed: int) -> float:
-        return sum(allophone_ms(n, speed, timing) for n in onset + tail + ending)
+        return (
+            _consonant_ms(onset + ending, speed, timing, cmode)
+            + sum(allophone_ms(n, speed, timing) for n in tail)
+        )
 
     speed = max(0, min(MAX_SPEED, int(preset.speed)))
     needed = fixed_ms(speed) + allophone_ms(hold, speed, timing)
@@ -169,8 +222,8 @@ def build_phrase_payload(
         speed = MAX_SPEED if window_ms <= 0 else min(MAX_SPEED, int(math.ceil(speed * needed / window_ms)))
 
     hold_ms = max(1.0, allophone_ms(hold, speed, timing))
-    onset_ms = sum(allophone_ms(n, speed, timing) for n in onset)
-    tail_end_ms = sum(allophone_ms(n, speed, timing) for n in tail + ending)
+    onset_ms = _consonant_ms(onset, speed, timing, cmode)
+    tail_end_ms = sum(allophone_ms(n, speed, timing) for n in tail) + _consonant_ms(ending, speed, timing, cmode)
 
     # Hold-vowel window: after the onset, until the tail/ending must begin.
     hold_start = start_s + onset_ms / 1000.0
@@ -195,7 +248,7 @@ def build_phrase_payload(
     buf.extend(encode_speed(speed))
     buf.extend(encode_timbre_bend(preset.timbre_bend))
     buf.extend(encode_pitch(max(0, min(255, int(first.pitch_hz)))))
-    buf.extend(_codes(onset))
+    buf.extend(_consonant_codes(onset, cmode))
 
     total_hold = 0
     cur_pitch = first.pitch_hz
@@ -213,11 +266,11 @@ def build_phrase_payload(
         if vol != cur_vol:
             buf.extend(encode_volume(vol))
             cur_vol = vol
-        buf.extend(encode_held(hold_code, count))
+        buf.extend(_held_with_tone(hold_code, count, tone) if total_hold == 0 else encode_held(hold_code, count))
         total_hold += count
 
-    buf.extend(_codes(tail))
-    buf.extend(_codes(ending))
+    buf.extend(_vowel_codes(tail, tone))
+    buf.extend(_consonant_codes(ending, cmode))
     est_ms = onset_ms + total_hold * hold_ms + tail_end_ms
     return bytes(buf), start_s, est_ms / 1000.0
 
@@ -250,6 +303,8 @@ def _apply_event(eng, ev: TimelineScoreEvent, project: Project, vid: VoiceId) ->
             channel=project.track(vid).midi_channel,
             note_id=ev.note.note_id,
             force_new_syllable=ev.note.force_new_syllable,
+            tone=ev.note.tone,
+            consonant_speed=ev.note.consonant_speed,
             manual_anchor=ev.note.lyric_anchor_index,
         )
     return []
@@ -376,11 +431,11 @@ def live_attack_payload(
     buf.extend(encode_timbre_bend(preset.timbre_bend))
     buf.extend(encode_pitch(max(0, min(255, int(pitch_hz)))))
     onset = [n for n in token.onset if _spec(n) is not None]
-    buf.extend(_codes(onset))
+    buf.extend(_consonant_codes(onset, token.consonant_speed))
     unit = max(1.0, allophone_ms(hold, speed, timing))
     count = max(1, int(round(hold_ms / unit)))
-    buf.extend(encode_held(_spec(hold).code, count))  # type: ignore[union-attr]
-    est = sum(allophone_ms(n, speed, timing) for n in onset) + count * unit
+    buf.extend(_held_with_tone(_spec(hold).code, count, token.tone))  # type: ignore[union-attr]
+    est = _consonant_ms(onset, speed, timing, token.consonant_speed) + count * unit
     return bytes(buf), est / 1000.0, hold
 
 
@@ -401,5 +456,7 @@ def live_hold_payload(
 
 def live_release_payload(token: SyllableToken, speed: int, include_ending: bool, timing: HardwareTiming) -> Tuple[bytes, float]:
     _hold, tail = hold_vowel_for(token.nucleus)
-    names = tail + ([n for n in token.ending if _spec(n) is not None] if include_ending else [])
-    return _codes(names), sum(allophone_ms(n, speed, timing) for n in names) / 1000.0
+    ending = [n for n in token.ending if _spec(n) is not None] if include_ending else []
+    payload = _vowel_codes(tail, token.tone) + _consonant_codes(ending, token.consonant_speed)
+    est_ms = sum(allophone_ms(n, speed, timing) for n in tail) + _consonant_ms(ending, speed, timing, token.consonant_speed)
+    return payload, est_ms / 1000.0

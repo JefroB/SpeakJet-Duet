@@ -7,6 +7,8 @@ Protocol Simulation, and Hardware backends.
 
 from __future__ import annotations
 
+import dataclasses
+
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
@@ -229,6 +231,8 @@ class VoiceArticulationEngine:
         note_id: str = "",
         force_new_syllable: bool = False,
         manual_anchor: Optional[int] = None,
+        tone: str = "normal",
+        consonant_speed: str = "normal",
     ) -> List[EngineAction]:
         if velocity <= 0:
             return self.note_off(pitch, source_id=source_id, channel=channel)
@@ -286,6 +290,13 @@ class VoiceArticulationEngine:
                         reason="End of script",
                     )
                 ]
+            if tone != "normal" or consonant_speed != "normal":
+                # Per-note SpeakJet modifiers ride on a copy of the syllable.
+                admitted_tok = dataclasses.replace(
+                    admitted_tok,
+                    tone=tone if tone != "normal" else admitted_tok.tone,
+                    consonant_speed=consonant_speed if consonant_speed != "normal" else admitted_tok.consonant_speed,
+                )
 
         # Admit the key instance
         self._arrival_counter += 1
@@ -673,6 +684,8 @@ def derive_timeline_syllable_map(track: VoiceTrack, tuning_a4_hz: float = 440.0)
                 channel=track.midi_channel,
                 note_id=n.note_id,
                 force_new_syllable=n.force_new_syllable,
+                tone=n.tone,
+                consonant_speed=n.consonant_speed,
                 manual_anchor=n.lyric_anchor_index,
             )
             primary = actions[-1] if actions else None
@@ -764,6 +777,8 @@ def reconstruct_voice_state_at_tick(
                     channel=track.midi_channel,
                     note_id=ev.note.note_id,
                     force_new_syllable=ev.note.force_new_syllable,
+                    tone=ev.note.tone,
+                    consonant_speed=ev.note.consonant_speed,
                     manual_anchor=ev.note.lyric_anchor_index,
                 )
         else:

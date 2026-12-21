@@ -130,6 +130,15 @@ BUILTIN_PRESETS: Dict[str, VoicePreset] = {
 }
 
 
+TONES = ("normal", "stress", "relax")
+CONSONANT_SPEEDS = ("normal", "fast", "slow")
+
+
+def _choice(value, allowed) -> str:
+    v = str(value or "normal").strip().lower()
+    return v if v in allowed else "normal"
+
+
 @dataclass
 class SyllableToken:
     """One compiled syllable with editable onset, vowel nucleus, and ending."""
@@ -147,6 +156,10 @@ class SyllableToken:
     user_override: bool = False
     unknown_word: bool = False
     phrase_break_after: bool = False
+    # SpeakJet per-sound modifiers. tone: "normal" | "stress" | "relax" (vowel);
+    # consonant_speed: "normal" | "fast" | "slow" (onset and ending consonants).
+    tone: str = "normal"
+    consonant_speed: str = "normal"
 
     @property
     def allophones(self) -> List[str]:
@@ -167,6 +180,8 @@ class SyllableToken:
             "user_override": self.user_override,
             "unknown_word": self.unknown_word,
             "phrase_break_after": self.phrase_break_after,
+            **({"tone": self.tone} if self.tone != "normal" else {}),
+            **({"consonant_speed": self.consonant_speed} if self.consonant_speed != "normal" else {}),
         }
 
     @classmethod
@@ -185,6 +200,8 @@ class SyllableToken:
             user_override=bool(data.get("user_override", False)),
             unknown_word=bool(data.get("unknown_word", False)),
             phrase_break_after=bool(data.get("phrase_break_after", False)),
+            tone=_choice(data.get("tone"), TONES),
+            consonant_speed=_choice(data.get("consonant_speed"), CONSONANT_SPEEDS),
         )
 
 
@@ -201,6 +218,9 @@ class NoteEvent:
     order_index: int = 0  # Stable tie-break for same-tick Note Ons
     force_new_syllable: bool = False  # Explicit "New syllable here" override
     lyric_anchor_index: Optional[int] = None  # Manual token index anchor
+    # Per-note SpeakJet modifiers for the syllable this note starts ("normal" = none).
+    tone: str = "normal"  # "normal" | "stress" | "relax"
+    consonant_speed: str = "normal"  # "normal" | "fast" | "slow"
 
     def __post_init__(self) -> None:
         if isinstance(self.voice, str):
@@ -231,6 +251,10 @@ class NoteEvent:
         }
         if self.lyric_anchor_index is not None:
             d["lyric_anchor_index"] = self.lyric_anchor_index
+        if self.tone != "normal":
+            d["tone"] = self.tone
+        if self.consonant_speed != "normal":
+            d["consonant_speed"] = self.consonant_speed
         return d
 
     @classmethod
@@ -246,6 +270,8 @@ class NoteEvent:
             order_index=int(data.get("order_index", 0)),
             force_new_syllable=bool(data.get("force_new_syllable", False)),
             lyric_anchor_index=int(anchor) if anchor is not None else None,
+            tone=_choice(data.get("tone"), TONES),
+            consonant_speed=_choice(data.get("consonant_speed"), CONSONANT_SPEEDS),
         )
 
 

@@ -174,6 +174,10 @@ class FormantVoiceRenderer:
         self._target_pitch_hz: float = 131.0
         self._current_level: float = 0.0
         self._target_level: float = 0.0
+        # Per-note SpeakJet modifiers, approximated: Fast/Slow scale consonant
+        # lengths like the chip (1/2, 1 1/2); Stress/Relax brighten/darken a little.
+        self._cons_factor: float = 1.0
+        self._tone_mult: float = 1.0
         self._env: float = 0.0
 
         self._onset_specs: List[AllophoneSpec] = []
@@ -219,7 +223,9 @@ class FormantVoiceRenderer:
             base_ms = max(45.0, float(spec.duration_ms))
         elif spec.category in ("nasal", "liquid"):
             base_ms = 75.0
-        ms = max(30.0, base_ms * speed_scale)
+        if spec.category not in ("vowel", "diphthong"):
+            base_ms *= self._cons_factor
+        ms = max(30.0 * min(1.0, self._cons_factor), base_ms * speed_scale)
         return max(32, int(round((ms / 1000.0) * self.sample_rate)))
 
     def start_phrase(
@@ -235,6 +241,8 @@ class FormantVoiceRenderer:
         if not self._active:
             self._current_pitch_hz = self._target_pitch_hz
         self._target_level = max(0.0, min(1.0, float(level)))
+        self._cons_factor = {"fast": 0.5, "slow": 1.5}.get(getattr(token, "consonant_speed", "normal"), 1.0)
+        self._tone_mult = {"stress": 1.04, "relax": 0.96}.get(getattr(token, "tone", "normal"), 1.0)
         self._onset_specs = self._lookup_specs(token.onset)
         self._nucleus_specs = self._lookup_specs(token.nucleus) or [ALLOPHONES_BY_NAME["AX"]]
         self._ending_specs = self._lookup_specs(token.ending)
@@ -314,7 +322,7 @@ class FormantVoiceRenderer:
         # formant_shift is the Preview-only character trim (0.88..1.14); Bend is the
         # hardware parameter and must not be swallowed by that trim's clamp.
         shift = max(0.88, min(1.14, float(self.preset.formant_shift)))
-        return max(0.70, min(1.60, shift * self._bend_mult()))
+        return max(0.70, min(1.60, shift * self._bend_mult() * self._tone_mult))
 
     def retune(self, pitch_hz: int, level: Optional[float] = None, generation: Optional[int] = None) -> None:
         if generation is not None and generation != self._generation:
