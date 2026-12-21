@@ -18,6 +18,12 @@ from speakjet_duet.models.project import VoiceId
 from speakjet_duet.qt_compat import QtCore, QtWidgets, Signal
 
 _SETTINGS_GROUP = "hardware"
+_SESSION_GROUP = "session"  # output mode, devices and board connection from the last run
+
+
+def _qsettings() -> "QtCore.QSettings":
+    """The app's saved settings (tests swap this for a temporary INI file)."""
+    return QtCore.QSettings("SpeakJet Duet", "SpeakJet Duet")
 
 
 class SetupDiagnosticsView(QtWidgets.QWidget):
@@ -27,6 +33,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         super().__init__(parent)
         self.controller = controller
         self._audio_devices = []
+        self._restoring = False
 
         # Everything sits in a vertical scroll area so small screens (e.g. a Pi on a TV)
         # scroll instead of squashing the groups.
@@ -212,6 +219,17 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         self._refresh_profile_preview()
         self.refresh_capabilities()
 
+        # Save board settings as soon as they change (not only on Connect).
+        for cmb in (self.cmb_port_a, self.cmb_port_b, self.cmb_port_midi):
+            cmb.currentIndexChanged.connect(self._save_board_settings_from_ui)
+            cmb.editTextChanged.connect(self._save_board_settings_from_ui)
+        self.chk_gpio.toggled.connect(self._save_board_settings_from_ui)
+        self.chk_reset_stop.toggled.connect(self._save_board_settings_from_ui)
+        self.spn_timing.valueChanged.connect(self._save_board_settings_from_ui)
+        # Put back last run's output, devices and board connection once the
+        # main window has wired up its signals.
+        QtCore.QTimer.singleShot(0, self.restore_session)
+
     def refresh_devices(self) -> None:
         self.cmb_audio.blockSignals(True)
         self.cmb_audio.clear()
@@ -233,8 +251,68 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
             self.cmb_midi.addItem(name, name)
         self.cmb_midi.blockSignals(False)
 
+    # ------------------------------------------------------------ session memory
+
+    @staticmethod
+    def _session() -> "QtCore.QSettings":
+        qs = _qsettings()
+        qs.beginGroup(_SESSION_GROUP)
+        return qs
+
+    def _remember(self, key: str, value) -> None:
+        if self._restoring:
+            return
+        qs = self._session()
+        qs.setValue(key, value)
+        qs.endGroup()
+        qs.sync()
+
+    def restore_session(self) -> None:
+        """Reselect last run's audio output, MIDI input and output mode, and
+        reconnect the board if it was connected when the app last closed."""
+        qs = self._session()
+        stored = {k: qs.value(k) for k in qs.childKeys()}
+        qs.endGroup()
+        self._restoring = True
+        try:
+            audio = str(stored.get("audio_output") or "")
+            if audio:
+                for i, dev in enumerate(self._audio_devices):
+                    if dev.description == audio:
+                        self.cmb_audio.setCurrentIndex(i)  # signal selects the device
+                        break
+            midi = str(stored.get("midi_input") or "")
+            if midi:
+                idx = self.cmb_midi.findData(midi)
+                if idx > 0:
+                    self.cmb_midi.setCurrentIndex(idx)
+                else:
+                    self.controller.log(f"Last MIDI input '{midi}' is not plugged in.")
+            board_on = str(stored.get("board_connected", "")).lower() in ("1", "true")
+            mode = str(stored.get("backend_mode") or "")
+            if board_on and not self.controller.hw_player.connected:
+                self.controller.log("Reconnecting the SpeakJet Duet board from last time...")
+                self._toggle_connect()
+            elif mode and not board_on:
+                try:
+                    want = BackendMode(mode)
+                except ValueError:
+                    want = None
+                idx = self.cmb_backend.findData(want.value) if want else -1
+                if want is not None and not want.is_hardware and idx >= 0:
+                    self.cmb_backend.setCurrentIndex(idx)
+        finally:
+            self._restoring = False
+
+    def _save_board_settings_from_ui(self, *_args) -> None:
+        if not self._restoring:
+            self._save_board_settings(self._settings_from_ui())
+
     def _on_backend_selected(self, _idx: int) -> None:
         mode = BackendMode(self.cmb_backend.currentData())
+        self._remember("backend_mode", mode.value)
+        if not mode.is_hardware:
+            self._remember("board_connected", False)  # leaving hardware disconnects the board
         self.controller.set_backend_mode(mode)
         self._update_board_status()
         self.refresh_capabilities()
@@ -293,7 +371,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         )
 
     def _load_board_settings(self) -> None:
-        qs = QtCore.QSettings("SpeakJet Duet", "SpeakJet Duet")
+        qs = _qsettings()
         qs.beginGroup(_SETTINGS_GROUP)
         stored = {k: qs.value(k) for k in qs.childKeys()}
         qs.endGroup()
@@ -309,7 +387,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         self._refresh_board_ports(suggest=suggest, settings=settings)
 
     def _save_board_settings(self, settings: HardwareSettings) -> None:
-        qs = QtCore.QSettings("SpeakJet Duet", "SpeakJet Duet")
+        qs = _qsettings()
         qs.beginGroup(_SETTINGS_GROUP)
         for k, v in settings.to_dict().items():
             qs.setValue(k, v)
@@ -318,10 +396,13 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
     def _toggle_connect(self) -> None:
         if self.controller.hw_player.connected:
             self.controller.disconnect_hardware()
+            self._remember("board_connected", False)
         else:
             settings = self._settings_from_ui()
             self._save_board_settings(settings)
-            if self.controller.connect_hardware(settings) and not self.controller.backend_mode.is_hardware:
+            ok = self.controller.connect_hardware(settings)
+            self._remember("board_connected", ok)
+            if ok and not self.controller.backend_mode.is_hardware:
                 idx = self.cmb_backend.findData(BackendMode.HARDWARE_FINITE.value)
                 self.cmb_backend.setCurrentIndex(idx)  # switches the output to the board
                 # Switching modes disconnects only when leaving hardware, so the board stays connected.
@@ -347,10 +428,14 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
     def _on_audio_device_changed(self, _idx: int) -> None:
         dev_id = self.cmb_audio.currentData()
         self.controller.audio_player.select_device(dev_id)
+        i = self.cmb_audio.currentIndex()
+        if 0 <= i < len(self._audio_devices):
+            self._remember("audio_output", self._audio_devices[i].description)
 
     def _on_midi_device_changed(self, _idx: int) -> None:
         port_name = self.cmb_midi.currentData() or ""
         self.controller.open_midi_input(port_name)
+        self._remember("midi_input", port_name)
 
     def _test_preview_audio(self) -> None:
         self.controller.log("Auditioning Voice A and Voice B in Software Preview...")

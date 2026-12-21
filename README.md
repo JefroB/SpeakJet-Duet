@@ -136,7 +136,7 @@ dtoverlay=uart5
 3. Press **Connect**. The output switches to **Hardware — SpeakJet Duet board**.
 4. Press **Play**. **Stop** clears whatever both chips still have queued, so they go quiet after the sound they're making. **Reset Voices** (or Esc) pulses the board's reset line instead: it cuts the sound at once, but the chips then say "Ready".
 
-The app remembers these settings.
+The app remembers these settings, the audio output, the MIDI keyboard and the output mode. If the board was connected when you closed the app, it reconnects on its own next time. Press **Disconnect** before closing if you don't want that.
 
 **If the timing is off.** The chips' real sound lengths can differ from the app's built-in table. If the board sings ahead of the beat or clips word endings, raise **Chip timing** (e.g. 1.15). If words run late, lower it (e.g. 0.9). Then Disconnect and Connect again.
 
