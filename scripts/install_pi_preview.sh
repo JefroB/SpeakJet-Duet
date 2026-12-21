@@ -27,6 +27,8 @@ if command -v apt-get >/dev/null 2>&1; then
         python3-venv python3-pip \
         python3-pyqt6 python3-pyqt6.qtmultimedia \
         libasound2-dev
+    # Serial access for the SpeakJet Duet board (hardware mode).
+    sudo apt-get install -y python3-serial || echo "python3-serial not available; hardware mode will be disabled."
     # Optional live USB MIDI input; skip quietly if the package is unavailable.
     sudo apt-get install -y python3-rtmidi || echo "python3-rtmidi not available; live MIDI input will be disabled."
 fi
@@ -53,4 +55,4 @@ else
     echo "Installed, but Qt6 could not be loaded. See README.md, section 'Troubleshooting'."
     exit 1
 fi
-echo "Note: Optional hardware dependencies (pyserial, gpiod) are NOT required for Software Preview."
+echo "To sing on the SpeakJet Duet board, see README.md, section 'Sing on the SpeakJet Duet board'."

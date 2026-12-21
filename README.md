@@ -123,9 +123,38 @@ Your own `.sjduet` songs are safe as long as you save them **outside** the `Spea
 | `numpy` or `scipy` fails to install | You're probably on the 32-bit OS. See Step 1. |
 | Want to start over | `rm -rf ~/SpeakJet-Duet/.venv`, then run Step 4 again. |
 
-### About the SpeakJet Duet board
+### Sing on the SpeakJet Duet board
 
-You don't need the board for any of the steps above. Software Preview only approximates the real chips: its sound and timing are close, not exact. Driving the A0 board from a Pi 400 needs a different hardware profile (Bluetooth turned off to free UART0). That isn't covered here and still needs bench validation. See `reference/Hardware_Contract_A0.json` and `reference/Pi500_Bringup.md`.
+The app can drive the A0 board's two SpeakJet chips directly: Play sings the song on the board's two outputs (voice A on J3, voice B on J4), the LEDs light while each voice sings, and a keyboard on the board's DIN MIDI input plays the voices live.
+
+**One-time Pi setup (Pi 400).** Run `sudo raspi-config` → Interface Options → Serial Port, answer **No** to the login shell and **Yes** to the serial hardware. Then add these lines under `[all]` in `/boot/firmware/config.txt` and reboot:
+
+```ini
+enable_uart=1
+dtoverlay=disable-bt
+dtoverlay=uart3
+dtoverlay=uart5
+```
+
+`disable-bt` turns off the Pi 400's onboard Bluetooth to free the UART voice A uses. (Older guides also say to disable `hciuart.service`; current Raspberry Pi OS doesn't have it, so skip that.) On a Pi 500 use `dtoverlay=uart0-pi5`, `uart2-pi5` and `uart4-pi5` instead; see `reference/Pi500_Bringup.md`.
+
+**In the app:**
+
+1. Open the **Setup** tab. In **SpeakJet Duet Board**, press **Detect Ports**. On a Pi 400 it picks voice A = UART0, voice B = UART5 and DIN MIDI = UART3 (each port is labelled in the list).
+2. Press **Say Ready** next to each voice. You should hear "Ready" from that voice's jack.
+3. Press **Connect**. The output switches to **Hardware — SpeakJet Duet board**.
+4. Press **Play**. Stop silences both chips (it pulses the board's reset line).
+
+The app remembers these settings.
+
+**If the timing is off.** The chips' real sound lengths can differ from the app's built-in table. If the board sings ahead of the beat or clips word endings, raise **Chip timing** (e.g. 1.15). If words run late, lower it (e.g. 0.9). Then Disconnect and Connect again.
+
+| Problem | Fix |
+|---|---|
+| "pyserial is not installed" | `sudo apt install -y python3-serial`, then restart the app. |
+| A voice port won't open ("Permission denied" or "busy") | Close any other program using it (for example `speakjet_ready.py`). Your user must be in the `dialout` group (the default Pi user is). |
+| **Detect Ports** finds nothing | The UART lines above aren't in `config.txt`, or you haven't rebooted. |
+| LEDs never light | Untick and re-tick **Use LEDs and reset line**, then Connect again. Check `pinctrl set 22 op dh` lights the voice A LED from a terminal. |
 
 ---
 

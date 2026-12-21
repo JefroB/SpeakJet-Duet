@@ -18,8 +18,8 @@ class BackendMode(str, Enum):
         return {
             BackendMode.SOFTWARE_PREVIEW: "Software Preview — approximate SpeakJet sound",
             BackendMode.PROTOCOL_SIMULATION: "Software Preview (Simulated hardware timing)",
-            BackendMode.HARDWARE_FINITE: "Hardware — Finite-syllable prototype (Every note)",
-            BackendMode.HARDWARE_LIVE: "Hardware — Validated live singing",
+            BackendMode.HARDWARE_FINITE: "Hardware — SpeakJet Duet board",
+            BackendMode.HARDWARE_LIVE: "Hardware — SpeakJet Duet board (live)",
         }[self]
 
     @property
@@ -99,23 +99,9 @@ class CapabilityRegistry:
         if backend in (BackendMode.SOFTWARE_PREVIEW, BackendMode.PROTOCOL_SIMULATION):
             return True, ""
 
-        if backend == BackendMode.HARDWARE_FINITE:
-            if articulation_mode == "automatic_legato":
-                return (
-                    False,
-                    "Finite-syllable hardware prototype does not support Automatic legato "
-                    "(held vowel sustain and retuning are not yet bench-validated). "
-                    "Create an explicit converted copy using Every note, or switch to Software Preview.",
-                )
-            return True, ""
-
-        if backend == BackendMode.HARDWARE_LIVE:
-            if articulation_mode == "automatic_legato" and not self.hardware.live_singing_ready:
-                return (
-                    False,
-                    "Live hardware singing proof gates (30s sustain, legato retuning, per-voice stop) "
-                    "are not validated on this hardware profile.",
-                )
+        if backend.is_hardware:
+            # The hardware planner sings every articulation mode: held vowels are
+            # sustained with MSA Repeat and legato notes re-pitch the held vowel.
             return True, ""
 
         return False, f"Unknown backend mode: {backend}"

@@ -10,6 +10,8 @@ from typing import Deque, List, Optional, Tuple
 
 from speakjet_duet.audio.qt_output import QtAudioPreviewPlayer
 from speakjet_duet.engine.articulation import EngineAction, VoiceArticulationEngine
+from speakjet_duet.hardware.board import HardwareSettings
+from speakjet_duet.hardware.player import HardwarePlayer
 from speakjet_duet.models.capabilities import BackendMode, CapabilityRegistry
 from speakjet_duet.models.project import Project, VoiceId
 from speakjet_duet.protocol.encoder import encode_finite_syllable
@@ -50,6 +52,12 @@ class PerformanceEngineController(QtCore.QObject):
         self.audio_player.transport_finished.connect(self._on_transport_finished)
         self.audio_player.audio_error.connect(self._on_audio_error)
 
+        # Physical A0 board (two SpeakJets). Idle until connected from the Setup page.
+        self.hw_player = HardwarePlayer(parent=self)
+        self.hw_player.transport_finished.connect(self._on_transport_finished)
+        self.hw_player.din_midi_message.connect(self._on_din_midi)
+        self.hw_player.hardware_log.connect(self.log)
+
         self.playhead_tick: int = 0
         self.logs: Deque[str] = deque(maxlen=500)
         self._midi_port = None
@@ -75,21 +83,43 @@ class PerformanceEngineController(QtCore.QObject):
         self.engine_a.disarmed = True
         self.engine_b.disarmed = True
         self.audio_player.update_mix(project)
+        self.hw_player.update_mix(project)
         self.log(f"Loaded project '{project.name}' (started disarmed for safety).")
         self.state_changed.emit()
 
     def sync_project_settings(self) -> None:
         self.engine_a.sync_from_track(self.project.voice_a, self.project.tuning_a4_hz)
         self.engine_b.sync_from_track(self.project.voice_b, self.project.tuning_a4_hz)
-        self.audio_player.update_mix(self.project)
-        self.audio_player.update_timeline(self.project)
+        self.player.update_mix(self.project)
+        self.player.update_timeline(self.project)
         self.state_changed.emit()
+
+    @property
+    def player(self):
+        """The active output: the A0 board in hardware mode, otherwise the software preview."""
+        return self.hw_player if self.backend_mode.is_hardware else self.audio_player
+
+    def connect_hardware(self, settings: HardwareSettings) -> bool:
+        ok, msg = self.hw_player.connect_board(settings)
+        self.log(msg)
+        if ok:
+            self.hw_player.update_mix(self.project)
+        self.state_changed.emit()
+        return ok
+
+    def disconnect_hardware(self) -> None:
+        if self.hw_player.connected:
+            self.hw_player.disconnect_board()
+            self.log("Board disconnected.")
+            self.state_changed.emit()
 
     def set_backend_mode(self, mode: BackendMode) -> bool:
         """Change output mode: always stops and disarms first. Preserves project articulation modes."""
         self.stop(retain_position=True)
         self.engine_a.disarmed = True
         self.engine_b.disarmed = True
+        if not mode.is_hardware:
+            self.disconnect_hardware()
         self.backend_mode = mode
         self.log(f"Switched backend to {mode.display_label}. Voices disarmed.")
         self.state_changed.emit()
@@ -115,36 +145,32 @@ class PerformanceEngineController(QtCore.QObject):
             self.backend_blocked.emit(reason)
             return False
 
-        if self.backend_mode.is_hardware:
-            msg = (
-                "Hardware backend is not bench-commissioned on this host. "
-                "Complete Setup diagnostics on Raspberry Pi 500/400 with the A0 board, "
-                "or use Software Preview."
-            )
+        if self.backend_mode.is_hardware and not self.hw_player.connected:
+            msg = "The SpeakJet board isn't connected. Open the Setup page, pick the voice ports and press Connect."
             self.log(msg)
             self.backend_blocked.emit(msg)
             return False
 
         self.sync_project_settings()
-        started = self.audio_player.play_snapshot(self.project, self.playhead_tick)
+        started = self.player.play_snapshot(self.project, self.playhead_tick)
         if started:
             self.log(f"Transport Play from tick {self.playhead_tick} ({self.backend_mode.display_label}).")
         self.state_changed.emit()
         return started
 
     def pause(self) -> None:
-        self.playhead_tick = self.audio_player.pause_or_stop(retain_position=True)
+        self.playhead_tick = self.player.pause_or_stop(retain_position=True)
         self.log(f"Transport Pause at tick {self.playhead_tick} (active audio aborted).")
         self.state_changed.emit()
 
     def stop(self, retain_position: bool = True) -> None:
-        self.playhead_tick = self.audio_player.pause_or_stop(retain_position=retain_position)
+        self.playhead_tick = self.player.pause_or_stop(retain_position=retain_position)
         self.log(f"Transport Stop (tick {self.playhead_tick}).")
         self.state_changed.emit()
 
     def return_to_start(self) -> None:
-        was_playing = self.audio_player.is_playing
-        self.audio_player.pause_or_stop(retain_position=False)
+        was_playing = self.is_playing
+        self.player.pause_or_stop(retain_position=False)
         self.playhead_tick = 0
         if was_playing:
             self.play()
@@ -152,15 +178,17 @@ class PerformanceEngineController(QtCore.QObject):
 
     def seek(self, tick: int) -> None:
         tick = max(0, int(tick))
-        was_playing = self.audio_player.is_playing
+        was_playing = self.is_playing
         self.playhead_tick = tick
         if was_playing:
-            self.audio_player.play_snapshot(self.project, tick)
+            self.player.play_snapshot(self.project, tick)
         self.state_changed.emit()
 
     def reset_both_voices(self) -> None:
         """Escape / Reset both voices: immediate recovery, preserves cursors, disarms."""
         self.audio_player.reset_both_voices()
+        if self.hw_player.connected:
+            self.hw_player.reset_both_voices()
         self.engine_a.reset_recovery(disarm=True)
         self.engine_b.reset_recovery(disarm=True)
         self.sim_a.hard_reset()
@@ -170,7 +198,7 @@ class PerformanceEngineController(QtCore.QObject):
 
     def live_note_on(self, voice_id: VoiceId, pitch: int, velocity: int = 100, source_id: str = "ui") -> List[EngineAction]:
         """Handle live audition note on (rejected if voice is reserved by running timeline)."""
-        if self.audio_player.is_playing and self.project.track(voice_id).timeline_enabled:
+        if self.is_playing and self.project.track(voice_id).timeline_enabled:
             self.log(f"Live audition rejected on Voice {voice_id.value}: voice is reserved by timeline.")
             return []
 
@@ -206,7 +234,7 @@ class PerformanceEngineController(QtCore.QObject):
 
         res = resolve_pitch(pitch, transpose=tr.transpose, tuning_a4_hz=self.project.tuning_a4_hz)
         hz = res.encoded_hz if res.supported and res.encoded_hz else 131
-        self.audio_player.update_mix(self.project)
+        self.player.update_mix(self.project)
         act = EngineAction(
             kind="articulate",
             voice=voice_id,
@@ -218,10 +246,11 @@ class PerformanceEngineController(QtCore.QObject):
             token_index=token_index,
             release_policy=tr.release_policy,
         )
-        self.audio_player.send_live_actions([act])
+        player = self.player
+        player.send_live_actions([act])
         QtCore.QTimer.singleShot(
             max(180, tok.duration_hint_ms + 120),
-            lambda: self.audio_player.send_live_actions(
+            lambda: player.send_live_actions(
                 [EngineAction("release", voice_id, 999999, token=tok, release_policy=tr.release_policy)]
             ),
         )
@@ -246,7 +275,7 @@ class PerformanceEngineController(QtCore.QObject):
                     sim.step(10.0)
                 elif act.kind == "stop_hard":
                     sim.cancel_pending()
-        self.audio_player.send_live_actions(actions)
+        self.player.send_live_actions(actions)
 
     # --- Optional live USB/virtual MIDI input (mido + python-rtmidi) ---
 
@@ -284,29 +313,44 @@ class PerformanceEngineController(QtCore.QObject):
             for msg in self._midi_port.iter_pending():
                 if not hasattr(msg, "channel"):
                     continue
-                ch = msg.channel + 1
-                targets: List[VoiceId] = []
-                if ch == self.project.voice_a.midi_channel:
-                    targets.append(VoiceId.A)
-                if ch == self.project.voice_b.midi_channel:
-                    targets.append(VoiceId.B)
-                for vid in targets:
-                    if msg.type == "note_on" and msg.velocity > 0:
-                        self.live_note_on(vid, msg.note, msg.velocity, source_id="midi")
-                    elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                        self.live_note_off(vid, msg.note, source_id="midi")
-                    elif msg.type == "control_change":
-                        eng = self.engine_a if vid == VoiceId.A else self.engine_b
-                        self._dispatch_live_actions(vid, eng.control_change(msg.control, msg.value))
-                    elif msg.type == "pitchwheel":
-                        eng = self.engine_a if vid == VoiceId.A else self.engine_b
-                        self._dispatch_live_actions(vid, eng.pitch_bend(msg.pitch))
+                if msg.type == "note_on":
+                    self._handle_midi(msg.channel + 1, "note_on" if msg.velocity > 0 else "note_off", msg.note, msg.velocity)
+                elif msg.type == "note_off":
+                    self._handle_midi(msg.channel + 1, "note_off", msg.note, 0)
+                elif msg.type == "control_change":
+                    self._handle_midi(msg.channel + 1, "control_change", msg.control, msg.value)
+                elif msg.type == "pitchwheel":
+                    self._handle_midi(msg.channel + 1, "pitch_bend", msg.pitch, 0)
         except Exception as exc:
             self.log(f"MIDI input error: {exc}")
             self.close_midi_input()
 
+    def _on_din_midi(self, msg) -> None:
+        """Message decoded from the board's 5-pin DIN input (see hardware.board.DinMidiReader)."""
+        if msg.channel is None:
+            return
+        self._handle_midi(msg.channel, msg.kind, msg.data1, msg.data2)
+
+    def _handle_midi(self, channel: int, kind: str, data1: int, data2: int) -> None:
+        targets: List[VoiceId] = []
+        if channel == self.project.voice_a.midi_channel:
+            targets.append(VoiceId.A)
+        if channel == self.project.voice_b.midi_channel:
+            targets.append(VoiceId.B)
+        for vid in targets:
+            if kind == "note_on":
+                self.live_note_on(vid, data1, data2, source_id="midi")
+            elif kind == "note_off":
+                self.live_note_off(vid, data1, source_id="midi")
+            elif kind == "control_change":
+                eng = self.engine_a if vid == VoiceId.A else self.engine_b
+                self._dispatch_live_actions(vid, eng.control_change(data1, data2))
+            elif kind == "pitch_bend":
+                eng = self.engine_a if vid == VoiceId.A else self.engine_b
+                self._dispatch_live_actions(vid, eng.pitch_bend(data1))
+
     def _on_transport_finished(self) -> None:
-        self.playhead_tick = self.audio_player.playhead_tick
+        self.playhead_tick = self.player.playhead_tick
         self.state_changed.emit()
 
     def _on_audio_error(self, msg: str) -> None:
@@ -315,14 +359,15 @@ class PerformanceEngineController(QtCore.QObject):
 
     @property
     def is_playing(self) -> bool:
-        return self.audio_player.is_playing
+        return self.player.is_playing
 
     @property
     def current_playhead_tick(self) -> int:
-        if self.audio_player.is_playing:
-            return self.audio_player.playhead_tick
+        if self.player.is_playing:
+            return self.player.playhead_tick
         return self.playhead_tick
 
     def shutdown(self) -> None:
         self.close_midi_input()
+        self.hw_player.disconnect_board()
         self.audio_player.close_sink()

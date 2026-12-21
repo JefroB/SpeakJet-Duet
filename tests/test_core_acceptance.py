@@ -399,8 +399,10 @@ def test_project_atomic_save_load_and_capabilities(tmp_path: Path):
     assert caps.preview.automatic_legato is True
     assert caps.hardware.finite_syllable_ready is False
     assert caps.hardware.live_singing_ready is False
-    ok_hw, msg_hw = caps.supports_articulation(BackendMode.HARDWARE_FINITE, ArticulationMode.AUTOMATIC_LEGATO.value)
-    assert not ok_hw and "Every note" in msg_hw
+    # The board driver sings held vowels and legato, so hardware accepts every mode.
+    for mode in ArticulationMode:
+        ok_hw, _msg = caps.supports_articulation(BackendMode.HARDWARE_FINITE, mode.value)
+        assert ok_hw
 
 
 def test_wav_export_and_independent_voices(tmp_path: Path):

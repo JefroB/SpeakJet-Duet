@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from speakjet_duet.audio.qt_output import list_audio_outputs
 from speakjet_duet.engine.controller import PerformanceEngineController, list_midi_inputs
+from speakjet_duet.hardware.board import HardwareSettings, list_board_serial_ports, suggest_settings
 from speakjet_duet.hardware.profiles import (
     HARDWARE_PROFILES,
     build_config_diff_preview,
@@ -14,7 +15,9 @@ from speakjet_duet.hardware.profiles import (
 from speakjet_duet.hardware.transport import export_diagnostic_report, send_ready_probe
 from speakjet_duet.models.capabilities import BackendMode
 from speakjet_duet.models.project import VoiceId
-from speakjet_duet.qt_compat import QtWidgets, Signal
+from speakjet_duet.qt_compat import QtCore, QtWidgets, Signal
+
+_SETTINGS_GROUP = "hardware"
 
 
 class SetupDiagnosticsView(QtWidgets.QWidget):
@@ -37,12 +40,15 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         ml = QtWidgets.QVBoxLayout(grp_mode)
         self.cmb_backend = QtWidgets.QComboBox()
         for mode in BackendMode:
+            if mode == BackendMode.HARDWARE_LIVE:
+                continue  # same board driver as HARDWARE_FINITE; one entry is enough
             self.cmb_backend.addItem(mode.display_label, mode.value)
         self.cmb_backend.currentIndexChanged.connect(self._on_backend_selected)
         ml.addWidget(self.cmb_backend)
         lbl_note = QtWidgets.QLabel(
             "Changing output mode stops playback and disarms voices. "
-            "Software Preview requires no UART, GPIO, or Bluetooth changes."
+            "Software Preview requires no UART, GPIO, or Bluetooth changes. "
+            "Choose Hardware to sing on the SpeakJet Duet board, then connect it below."
         )
         lbl_note.setWordWrap(True)
         lbl_note.setStyleSheet("color: #94a3b8; font-size: 11px;")
@@ -69,6 +75,58 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         iol.addWidget(btn_refresh_io, 1, 2)
         left.addWidget(grp_io)
 
+        # SpeakJet Duet board connection
+        grp_board = QtWidgets.QGroupBox("SpeakJet Duet Board")
+        bl = QtWidgets.QGridLayout(grp_board)
+        self.cmb_port_a = QtWidgets.QComboBox()
+        self.cmb_port_b = QtWidgets.QComboBox()
+        self.cmb_port_midi = QtWidgets.QComboBox()
+        for cmb in (self.cmb_port_a, self.cmb_port_b, self.cmb_port_midi):
+            cmb.setEditable(True)
+            cmb.setMinimumWidth(220)
+        bl.addWidget(QtWidgets.QLabel("Voice A port:"), 0, 0)
+        bl.addWidget(self.cmb_port_a, 0, 1)
+        self.btn_ready_a = QtWidgets.QPushButton("Say Ready")
+        self.btn_ready_a.clicked.connect(lambda: self._say_ready(VoiceId.A))
+        bl.addWidget(self.btn_ready_a, 0, 2)
+        bl.addWidget(QtWidgets.QLabel("Voice B port:"), 1, 0)
+        bl.addWidget(self.cmb_port_b, 1, 1)
+        self.btn_ready_b = QtWidgets.QPushButton("Say Ready")
+        self.btn_ready_b.clicked.connect(lambda: self._say_ready(VoiceId.B))
+        bl.addWidget(self.btn_ready_b, 1, 2)
+        bl.addWidget(QtWidgets.QLabel("DIN MIDI in:"), 2, 0)
+        bl.addWidget(self.cmb_port_midi, 2, 1)
+        btn_detect = QtWidgets.QPushButton("Detect Ports")
+        btn_detect.clicked.connect(lambda: self._refresh_board_ports(suggest=True))
+        bl.addWidget(btn_detect, 2, 2)
+
+        self.chk_gpio = QtWidgets.QCheckBox("Use LEDs and reset line (GPIO)")
+        self.chk_reset_stop = QtWidgets.QCheckBox("Silence chips on Stop (pulses reset)")
+        bl.addWidget(self.chk_gpio, 3, 0, 1, 2)
+        bl.addWidget(self.chk_reset_stop, 4, 0, 1, 2)
+        bl.addWidget(QtWidgets.QLabel("Chip timing:"), 5, 0)
+        self.spn_timing = QtWidgets.QDoubleSpinBox()
+        self.spn_timing.setRange(0.3, 3.0)
+        self.spn_timing.setSingleStep(0.05)
+        self.spn_timing.setDecimals(2)
+        self.spn_timing.setToolTip(
+            "How long the chips take to say each sound, relative to the built-in table. "
+            "Raise it if the board sings ahead of the beat or clips word endings; lower it if words run late."
+        )
+        bl.addWidget(self.spn_timing, 5, 1)
+
+        conn_row = QtWidgets.QHBoxLayout()
+        self.btn_connect = QtWidgets.QPushButton("Connect")
+        self.btn_connect.clicked.connect(self._toggle_connect)
+        conn_row.addWidget(self.btn_connect)
+        conn_row.addStretch(1)
+        bl.addLayout(conn_row, 6, 0, 1, 3)
+        self.lbl_board_status = QtWidgets.QLabel("")
+        self.lbl_board_status.setWordWrap(True)
+        self.lbl_board_status.setStyleSheet("color: #cbd5e1; font-size: 11px;")
+        bl.addWidget(self.lbl_board_status, 7, 0, 1, 3)
+        left.addWidget(grp_board)
+
         # Raspberry Pi Hardware Profile group
         grp_pi = QtWidgets.QGroupBox("Raspberry Pi A0 Hardware Profile (Bring-up Reference)")
         pl = QtWidgets.QVBoxLayout(grp_pi)
@@ -77,6 +135,9 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         self.cmb_profile = QtWidgets.QComboBox()
         for pid, prof in HARDWARE_PROFILES.items():
             self.cmb_profile.addItem(prof.display_name, pid)
+        detected = detect_host_platform(check_hardware_deps=False).detected_profile
+        if detected:
+            self.cmb_profile.setCurrentIndex(max(0, self.cmb_profile.findData(detected)))
         self.cmb_profile.currentIndexChanged.connect(self._refresh_profile_preview)
         prof_row.addWidget(self.cmb_profile, 1)
 
@@ -102,7 +163,7 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         # Right column: Separate Preview vs Hardware Proof Gates + Log & Export
         right = QtWidgets.QVBoxLayout()
 
-        grp_caps = QtWidgets.QGroupBox("Capability & Proof-Gate Status (Preview ≠ Hardware)")
+        grp_caps = QtWidgets.QGroupBox("Output Status")
         cl = QtWidgets.QVBoxLayout(grp_caps)
         self.txt_caps = QtWidgets.QPlainTextEdit()
         self.txt_caps.setReadOnly(True)
@@ -129,6 +190,8 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
         layout.addLayout(right, 1)
 
         self.controller.log_appended.connect(self.append_log_line)
+        self._load_board_settings()
+        self._update_board_status()
         self.refresh_devices()
         self._refresh_profile_preview()
         self.refresh_capabilities()
@@ -157,8 +220,113 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
     def _on_backend_selected(self, _idx: int) -> None:
         mode = BackendMode(self.cmb_backend.currentData())
         self.controller.set_backend_mode(mode)
+        self._update_board_status()
         self.refresh_capabilities()
         self.backend_changed.emit()
+
+    # ------------------------------------------------------------ board
+
+    def _refresh_board_ports(self, suggest: bool = False, settings: HardwareSettings | None = None) -> None:
+        ports = list_board_serial_ports()
+        current = settings or self._settings_from_ui()
+        if suggest:
+            found = suggest_settings(ports)
+            current.voice_a_port = found.voice_a_port or current.voice_a_port
+            current.voice_b_port = found.voice_b_port or current.voice_b_port
+            current.midi_port = found.midi_port or current.midi_port
+        for cmb, value, allow_none in (
+            (self.cmb_port_a, current.voice_a_port, False),
+            (self.cmb_port_b, current.voice_b_port, False),
+            (self.cmb_port_midi, current.midi_port, True),
+        ):
+            cmb.blockSignals(True)
+            cmb.clear()
+            if allow_none:
+                cmb.addItem("None", "")
+            for p in ports:
+                cmb.addItem(p.label, p.device)
+            idx = cmb.findData(value)
+            if idx >= 0:
+                cmb.setCurrentIndex(idx)
+            elif value:
+                cmb.addItem(value, value)
+                cmb.setCurrentIndex(cmb.count() - 1)
+            cmb.blockSignals(False)
+        if suggest:
+            self.controller.log(
+                "Detected ports: "
+                + (", ".join(p.label for p in ports) if ports else "no /dev/ttyAMA* ports found (enable the UARTs; see README)")
+            )
+
+    @staticmethod
+    def _combo_port(cmb: QtWidgets.QComboBox) -> str:
+        data = cmb.currentData()
+        text = cmb.currentText().strip()
+        if data is not None and cmb.itemText(cmb.currentIndex()) == text:
+            return str(data)
+        return "" if text.lower() == "none" else text.split()[0] if text else ""
+
+    def _settings_from_ui(self) -> HardwareSettings:
+        return HardwareSettings(
+            voice_a_port=self._combo_port(self.cmb_port_a),
+            voice_b_port=self._combo_port(self.cmb_port_b),
+            midi_port=self._combo_port(self.cmb_port_midi),
+            use_gpio=self.chk_gpio.isChecked(),
+            reset_on_stop=self.chk_reset_stop.isChecked(),
+            duration_scale=float(self.spn_timing.value()),
+        )
+
+    def _load_board_settings(self) -> None:
+        qs = QtCore.QSettings("SpeakJet Duet", "SpeakJet Duet")
+        qs.beginGroup(_SETTINGS_GROUP)
+        stored = {k: qs.value(k) for k in qs.childKeys()}
+        qs.endGroup()
+        if stored:
+            settings = HardwareSettings.from_dict(stored)
+            suggest = False
+        else:
+            settings = suggest_settings()
+            suggest = True
+        self.chk_gpio.setChecked(settings.use_gpio)
+        self.chk_reset_stop.setChecked(settings.reset_on_stop)
+        self.spn_timing.setValue(settings.duration_scale)
+        self._refresh_board_ports(suggest=suggest, settings=settings)
+
+    def _save_board_settings(self, settings: HardwareSettings) -> None:
+        qs = QtCore.QSettings("SpeakJet Duet", "SpeakJet Duet")
+        qs.beginGroup(_SETTINGS_GROUP)
+        for k, v in settings.to_dict().items():
+            qs.setValue(k, v)
+        qs.endGroup()
+
+    def _toggle_connect(self) -> None:
+        if self.controller.hw_player.connected:
+            self.controller.disconnect_hardware()
+        else:
+            settings = self._settings_from_ui()
+            self._save_board_settings(settings)
+            if self.controller.connect_hardware(settings) and not self.controller.backend_mode.is_hardware:
+                idx = self.cmb_backend.findData(BackendMode.HARDWARE_FINITE.value)
+                self.cmb_backend.setCurrentIndex(idx)  # switches the output to the board
+                # Switching modes disconnects only when leaving hardware, so the board stays connected.
+        self._update_board_status()
+        self.refresh_capabilities()
+        self.backend_changed.emit()
+
+    def _update_board_status(self) -> None:
+        hw = self.controller.hw_player
+        self.btn_connect.setText("Disconnect" if hw.connected else "Connect")
+        self.lbl_board_status.setText(hw.status_message)
+
+    def _say_ready(self, voice: VoiceId) -> None:
+        hw = self.controller.hw_player
+        if hw.connected:
+            ok = hw.send_ready(voice)
+            self.controller.log(f"Voice {voice.value}: sent Ready." if ok else f"Voice {voice.value} is not connected.")
+            return
+        port = self._combo_port(self.cmb_port_a if voice == VoiceId.A else self.cmb_port_b)
+        res = send_ready_probe(port, dry_run=False)
+        self.controller.log(res.message)
 
     def _on_audio_device_changed(self, _idx: int) -> None:
         dev_id = self.cmb_audio.currentData()
@@ -187,7 +355,6 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
 
     def refresh_capabilities(self) -> None:
         caps = self.controller.capabilities
-        hw = caps.hardware
         lines = [
             f"Active Backend: {self.controller.backend_mode.display_label}",
             "",
@@ -196,11 +363,9 @@ class SetupDiagnosticsView(QtWidgets.QWidget):
             f"  Automatic legato:         {'YES' if caps.preview.automatic_legato else 'NO'}",
             f"  Offline WAV + stems:      {'YES' if caps.preview.wav_export else 'NO'}",
             "",
-            "[Physical Hardware Proof Gates — require bench evidence on A0]",
-            f"  Basic connection & Ready: {'PASS' if hw.basic_connection_verified else 'UNVERIFIED'}",
-            f"  Finite syllables:         {'PASS' if hw.finite_syllable_ready else 'UNVERIFIED'}",
-            f"  Live 30s sustain/legato:  {'PASS' if hw.live_singing_ready else 'UNVERIFIED'}",
-            f"  Pi 500 / Pi 400 verified: {'PASS' if hw.pi500_profile_verified else 'NO'} / {'PASS' if hw.pi400_profile_verified else 'NO'}",
+            "[SpeakJet Duet board]",
+            f"  Connection:               {'CONNECTED' if self.controller.hw_player.connected else 'not connected'}",
+            f"  {self.controller.hw_player.status_message}",
         ]
         self.txt_caps.setPlainText("\n".join(lines))
 

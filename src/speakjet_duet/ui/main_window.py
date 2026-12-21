@@ -458,18 +458,23 @@ class MainWindow(QtWidgets.QMainWindow):
         self.lbl_mode_badge.setText(f"  {mode.value.replace('_', ' ').title()}  ")
         self.lbl_mode_sub.setText(mode.display_label)
         midi_txt = self.controller.midi_input_name or "None"
-        hw_txt = "Not connected" if not mode.is_hardware else "Unverified (bench gate)"
+        if not mode.is_hardware:
+            hw_txt = "Not in use"
+        else:
+            hw_txt = "Board connected" if self.controller.hw_player.connected else "Not connected"
         self.lbl_hw_status.setText(f"Hardware: {hw_txt}  |  MIDI: {midi_txt}")
 
     def _on_backend_blocked(self, reason: str) -> None:
         box = QtWidgets.QMessageBox(self)
         box.setIcon(QtWidgets.QMessageBox.Icon.Warning)
-        box.setWindowTitle("Playback Blocked by Backend Capability")
+        box.setWindowTitle("Can't Play")
         box.setText(reason)
-        btn_copy = box.addButton("Create Every-Note Copy", QtWidgets.QMessageBox.ButtonRole.ActionRole)
+        btn_copy = None
+        if "Every note" in reason:
+            btn_copy = box.addButton("Create Every-Note Copy", QtWidgets.QMessageBox.ButtonRole.ActionRole)
         box.addButton(QtWidgets.QMessageBox.StandardButton.Ok)
         box.exec()
-        if box.clickedButton() == btn_copy:
+        if btn_copy is not None and box.clickedButton() == btn_copy:
             converted = self.project.make_every_note_copy()
             self._load_project_object(converted, None)
 
